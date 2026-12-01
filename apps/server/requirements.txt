@@ -1,0 +1,18 @@
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+pydantic>=2.8,<3.0
+pydantic-settings>=2.4,<3.0
+sqlalchemy>=2.0,<3.0
+faster-whisper>=1.0.3
+piper-tts>=1.2.0
+httpx>=0.27,<1.0
+python-dotenv>=1.0,<2.0
+
+# Notes
+# - faster-whisper runs on CPU with int8 (CTranslate2). No CUDA packages are
+#   installed on the target Windows 10 / iMac 2011 machine.
+# - piper-tts verified here with piper-tts 1.8.0 on CPython 3.13 (Windows).
+#   If a wheel is missing for your interpreter, use Python 3.11/3.12 for the
+#   voice runtime. The adapter interface is stable either way.
+# - The cloud voice-cloning client is intentionally not vendored yet. Use httpx
+#   inside the TTS adapter implementation added in a later phase.

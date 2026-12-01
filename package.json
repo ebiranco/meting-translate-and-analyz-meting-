@@ -1,0 +1,23 @@
+{
+  "name": "voxlink",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Real-time speech-to-speech translation and meeting assistant for Windows (CPU-only local models).",
+  "workspaces": [
+    "apps/web",
+    "apps/desktop",
+    "packages/shared"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace @app/web",
+    "dev:desktop": "npm run tauri:dev --workspace @app/desktop",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "tauri": "npm run tauri --workspace @app/desktop",
+    "server": ".venv\\Scripts\\python.exe -m uvicorn app.main:app --app-dir apps/server --reload --host 127.0.0.1 --port 8000",
+    "check": "powershell -ExecutionPolicy Bypass -File scripts/check.ps1"
+  }
+}

@@ -1,0 +1,10 @@
+# Normalize text files to LF; keep binary assets untouched.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.onnx binary
+*.bin binary
+*.woff2 binary
+
+*.ps1 text eol=crlf
