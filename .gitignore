@@ -55,3 +55,8 @@ desktop.ini
 .vscode/*
 !.vscode/extensions.json
 *.log
+
+# --- Development-only tools (never committed, never bundled) ---
+# OpenVorld and other local monitoring harnesses live here.
+# Nothing under tools/ may be imported by apps/ or packages/.
+tools/

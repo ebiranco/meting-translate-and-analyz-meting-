@@ -52,8 +52,10 @@ The browser-only workflow (`npm run dev`) is fully supported; Tauri wraps the sa
 │   └── shared/             # Shared types, constants, adapter interfaces
 ├── docs/                   # Architecture, adapters, hardware, roadmap
 ├── scripts/                # Setup, dev, check and icon scripts
+├── .opencode/              # Project skills for AI agents (dev-only)
+├── tools/                  # Local dev harnesses, gitignored (OpenVorld)
 ├── AGENTS.md               # Instructions for AI agents working in this repo
-├── opencode.json           # Provider aliases + default model
+├── opencode.json           # Providers, plugins, MCP servers, agent models
 └── README.md
 ```
 
@@ -117,6 +119,19 @@ npm run tauri:build    # MSI/NSIS installer in apps/desktop/src-tauri/target/rel
 | `npm run server` | FastAPI with reload on port 8000 |
 | `npm run check` | Typecheck, lint, backend tests and production build |
 | `npm run tauri` | Pass-through to the Tauri CLI |
+
+## Development tooling
+
+Project skills, multi-model plugins, MCP servers and the OpenVorld monitoring dashboard are
+**development-only**. They are never imported by the app and never bundled into the Tauri build.
+
+- Skills: `.opencode/skills/` (`dev-references`, `audio-routing`, `adapter-pattern`)
+- Plugins and MCP: `opencode.json`
+- OpenVorld: `tools/OpenVorld` (gitignored) — launch with
+  `powershell -File scripts/openvorld.ps1`
+
+See [docs/DEVELOPMENT-TOOLS.md](docs/DEVELOPMENT-TOOLS.md) for setup, credentials and isolation
+rules.
 
 ## API
 

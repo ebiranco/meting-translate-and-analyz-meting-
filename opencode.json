@@ -1,6 +1,51 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "deepseek/deepseek-v4.1-flash",
+  "agents": {
+    "explore": {
+      "model": "opencode/nemotron-3.5-lightning-free"
+    },
+    "general": {
+      "model": "deepseek/deepseek-v4.1-flash"
+    }
+  },
+  "plugins": [
+    "@hueyexe/opencode-ensemble@0.21.5"
+  ],
+  "mcp": {
+    "servers": {
+      "codebase-memory": {
+        "type": "local",
+        "command": ["npx", "-y", "codebase-memory-mcp"],
+        "timeout": {
+          "startup": 180000
+        }
+      },
+      "live-translate": {
+        "type": "local",
+        "command": ["npx", "-y", "live-translate-mcp"],
+        "environment": {
+          "ANTHROPIC_API_KEY": "{env:ANTHROPIC_API_KEY}"
+        },
+        "timeout": {
+          "startup": 120000
+        }
+      },
+      "vocalingo": {
+        "type": "local",
+        "command": ["npx", "-y", "vocalingo-mcp-server"],
+        "disabled": true,
+        "environment": {
+          "DASHSCOPE_API_KEY": "{env:DASHSCOPE_API_KEY}",
+          "QWEN_MT_MODEL": "qwen-mt-turbo",
+          "DEFAULT_VOICE": "Cherry"
+        },
+        "timeout": {
+          "startup": 120000
+        }
+      }
+    }
+  },
   "providers": {
     "deepseek": {
       "canonical": "opencode",
