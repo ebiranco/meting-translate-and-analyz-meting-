@@ -1,7 +1,7 @@
 """Minimal SQLAlchemy plumbing.
 
-Phase 1 only establishes the engine/session factory so later phases can add
-meeting, transcript and report tables without restructuring the app.
+The engine and session factory are created lazily so tests can point
+``VOXLINK_DATABASE_URL`` at a temporary file before the first connection.
 """
 
 from __future__ import annotations

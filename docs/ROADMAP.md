@@ -53,6 +53,16 @@ Four phases. Each phase must leave the repo buildable, tested and documented.
 **Exit criteria:** install the MSI on a clean Windows 10 VM, run a full meeting offline, export
 notes.
 
+## Tooling & orchestration (development, not shipped)
+
+- [x] Project skills (`dev-references`, `audio-routing`, `adapter-pattern`)
+- [x] Multi-model plugin, MCP servers and OpenVorld monitoring harness
+- [x] 10-agent team with per-agent model routing in `opencode.json`
+- [x] `progress` / `progress_reports` / `setting_overrides` tables
+- [x] Local In-App Orchestrator service, REST routes and dashboard chat panel
+- [ ] Swap the deterministic orchestrator for a local LLM behind the same contract
+- [ ] Wire orchestrator preferences into adapter loading once adapters exist
+
 ## Out of scope (for now)
 
 - Multi-user accounts, cloud sync, collaboration

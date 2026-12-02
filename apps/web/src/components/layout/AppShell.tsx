@@ -1,4 +1,4 @@
-import { AudioWaveform, Cpu, Settings2 } from "lucide-react";
+import { AudioWaveform, Cpu, Settings2, Sparkles } from "lucide-react";
 import type * as React from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -21,9 +21,11 @@ function healthTone(state: HealthState) {
 
 export function AppShell({
   health,
+  onOpenOrchestrator,
   children,
 }: {
   health: HealthState;
+  onOpenOrchestrator: () => void;
   children: React.ReactNode;
 }) {
   const status = healthTone(health);
@@ -39,7 +41,7 @@ export function AppShell({
             <div className="flex items-center gap-2">
               <span className="text-sm font-semibold tracking-tight">VoxLink</span>
               <Badge variant="outline" className="hidden px-1.5 py-0 text-[10px] sm:inline-flex">
-                Phase 1
+                Phase 3
               </Badge>
             </div>
             <p className="text-muted-foreground text-[11px]">
@@ -64,6 +66,15 @@ export function AppShell({
             <Cpu className="size-3" aria-hidden="true" />
             CPU · int8
           </Badge>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Open orchestrator dashboard"
+            title="Orchestrator dashboard"
+            onClick={onOpenOrchestrator}
+          >
+            <Sparkles />
+          </Button>
           <Button
             variant="ghost"
             size="icon"

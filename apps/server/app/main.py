@@ -20,6 +20,7 @@ from app.adapters.registry import AdapterRegistry
 from app.api.router import api_router
 from app.api.routes.health import health as health_handler
 from app.core.config import Settings, get_settings
+from app.db.session import init_db
 from app.domain.models import HealthResponse
 
 
@@ -29,6 +30,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         settings.ensure_directories()
+        init_db()
         app.state.settings = settings
         registry = AdapterRegistry()
         # Phase 2+: registry.register(FasterWhisperAdapter(...)) and friends.

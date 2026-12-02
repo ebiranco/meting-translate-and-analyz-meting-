@@ -12,6 +12,9 @@ export const API_PATHS = {
   translation: "/api/v1/translation",
   tts: "/api/v1/tts",
   sessions: "/api/v1/sessions",
+  progress: "/api/v1/progress",
+  progressReports: "/api/v1/progress/reports",
+  orchestratorChat: "/api/v1/orchestrator/chat",
 } as const;
 
 /** Audio capture defaults. 16 kHz mono PCM16 is what faster-whisper expects. */

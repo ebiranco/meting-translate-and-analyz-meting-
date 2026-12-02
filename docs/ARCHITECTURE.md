@@ -120,8 +120,16 @@ failure falls back to Piper and reports a warning; it never blocks the session.
 
 ## Persistence
 
-SQLAlchemy 2.x with SQLite (`apps/server/data/voxlink.db` by default). Phase 1 only ships the
-engine/session factory and an empty declarative `Base`. Planned tables:
+SQLAlchemy 2.x with SQLite (`apps/server/data/voxlink.db` by default). Tables are created on
+startup by `init_db()`. Currently shipped:
+
+- `progress` — singleton row (`id = 1`) with `phase` (1–4), `percent_complete` (0–100),
+  `summary` and `updated_at`; CHECK constraints stop a bad write from corrupting the dashboard.
+- `progress_reports` — append-only audit trail of progress updates.
+- `setting_overrides` — persisted runtime preferences (for example `tts_voice`), so an
+  orchestrator change survives a restart without mutating process-wide settings.
+
+Planned:
 
 - `meeting_sessions`
 - `transcript_segments`
@@ -131,6 +139,34 @@ engine/session factory and an empty declarative `Base`. Planned tables:
 
 Relative SQLite URLs resolve against `data_dir`, so the server behaves the same regardless of the
 working directory.
+
+## In-App Orchestrator
+
+The orchestrator is a **local, deterministic service** (`app/services/orchestrator.py`), not a
+cloud model. The desktop app must keep working offline and meeting data must never leave the
+machine, so the agent interprets a small command language instead of calling an LLM. Replacing it
+with a local LLM later only changes the body of `orchestrator.chat()`; the contract stays the same.
+
+Flow:
+
+```
+OrchestratorPanel (React)
+   │  POST /api/v1/orchestrator/chat { message }
+   ▼
+app/api/routes/orchestrator.py  ──►  app/services/orchestrator.py
+   │                                     │  session_scope()
+   │                                     ▼
+   │                                SQLite: progress, progress_reports, setting_overrides
+   ◄── { reply, intent, progress, actions }
+```
+
+- The route offloads to a worker thread (`asyncio.to_thread`) so SQLite never blocks the loop.
+- `GET/PUT /api/v1/progress` and `GET /api/v1/progress/reports` give the UI the same data without
+  going through chat, which keeps the dashboard useful when chat is unavailable.
+- Supported intents: `status`, `help`, `set_phase`, `set_progress`, `set_tts_voice`,
+  `set_tts_mode`, `unknown`.
+- TTS mode and voice are written to `setting_overrides`; adapters read them when they load in a
+  later phase. Nothing here sends audio or text off-device.
 
 ## Configuration
 

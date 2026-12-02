@@ -97,3 +97,35 @@ export interface ApiError {
   detail?: string;
   code?: string;
 }
+
+export interface ProgressSnapshot {
+  phase: number;
+  percentComplete: number;
+  summary: string;
+  updatedAt: IsoTimestamp;
+}
+
+export interface ProgressUpdate {
+  phase?: number;
+  percentComplete?: number;
+  summary?: string;
+}
+
+export interface ProgressReportEntry {
+  id: string;
+  phase: number;
+  percentComplete: number;
+  body: string;
+  createdAt: IsoTimestamp;
+}
+
+export interface OrchestratorChatRequest {
+  message: string;
+}
+
+export interface OrchestratorChatResponse {
+  reply: string;
+  intent: string;
+  progress: ProgressSnapshot;
+  actions: string[];
+}

@@ -139,10 +139,44 @@ rules.
 |---|---|---|
 | `GET` | `/api/v1/health` | Service status, device and adapter inventory |
 | `GET` | `/health` | Unversioned alias for supervisors |
+| `GET` | `/api/v1/progress` | Current build phase, percentage and summary |
+| `PUT` | `/api/v1/progress` | Partial update; appends an audit entry |
+| `GET` | `/api/v1/progress/reports` | Recent progress reports, newest first |
+| `POST` | `/api/v1/orchestrator/chat` | Local orchestrator chat (reads/writes progress) |
 | `GET` | `/docs` | OpenAPI UI |
 | `GET` | `/openapi.json` | OpenAPI schema |
 
 Phase 1 registers **zero** adapters; a healthy response with empty adapter lists is expected.
+
+## In-App Orchestrator
+
+The UI exposes an orchestrator panel (sparkle button in the header). It talks to
+`POST /api/v1/orchestrator/chat`, which is served by a **local, deterministic agent** — no cloud
+model, no network. It can report status, move the phase, set completion, and persist the TTS mode
+or voice in SQLite so the choice survives a restart. A cloud-backed orchestrator can replace the
+service later without changing the UI or the route.
+
+Progress lives in the `progress` table; see
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#in-app-orchestrator) for the full flow.
+
+## Development agents
+
+`opencode.json` defines the specialized subagent team with per-agent model routing:
+
+| Agent | Model | Focus |
+|---|---|---|
+| `architect` | `deepseek/deepseek-v4-pro` | Cross-cutting design and trade-offs |
+| `audio-engineer` | `deepseek/deepseek-v4.1-flash` | WASAPI, VoiceMeeter/VB-Cable, latency |
+| `stt-engineer` | `deepseek/deepseek-v4.1-flash` | faster-whisper, VAD, streaming partials |
+| `translation-engineer` | `deepseek/deepseek-v4.1-flash` | Local MT adapter, context, batching |
+| `tts-engineer` | `deepseek/deepseek-v4.1-flash` | Piper streaming, cloud clone, fallback |
+| `backend-engineer` | `deepseek/deepseek-v4.1-flash` | FastAPI, registry, SQLAlchemy, config |
+| `frontend-engineer` | `deepseek/deepseek-v4.1-flash` | React 19, shadcn/ui, layout, teleprompter |
+| `qa-reviewer` | `deepseek/deepseek-v4-pro` | Tests, CPU budget, adapter boundaries |
+| `database-engineer` | `opencode/nemotron-3.5-lightning-free` | SQLite schemas and persistence |
+| `summarizer` | `opencode/nemotron-3.5-lightning-free` | Bilingual reports, action items |
+
+`explore` stays on the cheap Nemotron model for read-only lookups.
 
 ## The adapter pattern
 

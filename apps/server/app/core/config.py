@@ -47,7 +47,10 @@ class Settings(BaseSettings):
     # --- Storage -----------------------------------------------------------
     data_dir: Path = SERVER_ROOT / "data"
     models_dir: Path = SERVER_ROOT / "models"
-    database_url: str = "sqlite:///./data/voxlink.db"
+    # Relative SQLite paths resolve against ``data_dir`` (see
+    # ``resolved_database_url``), so ``./voxlink.db`` becomes
+    # ``apps/server/data/voxlink.db`` regardless of the launch directory.
+    database_url: str = "sqlite:///./voxlink.db"
 
     # --- STT (faster-whisper) ---------------------------------------------
     whisper_model: str = "small"

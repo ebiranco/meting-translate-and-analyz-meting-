@@ -91,10 +91,10 @@ export function SettingsPane({ health }: { health: HealthState }) {
         <div>
           <h2 className="text-sm font-semibold tracking-tight">Session setup</h2>
           <p className="text-muted-foreground mt-0.5 text-[11px]">
-            Placeholder controls for the Phase 2 pipeline
+            Placeholder controls for the live pipeline
           </p>
         </div>
-        <Badge variant="warning">Phase 1</Badge>
+        <Badge variant="warning">Phase 3</Badge>
       </div>
 
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
@@ -266,7 +266,7 @@ export function SettingsPane({ health }: { health: HealthState }) {
       </div>
 
       <footer className="border-border/60 text-muted-foreground border-t px-5 py-3 text-[10px]">
-        Phase 2 connects faster-whisper, translation, Piper and WASAPI routing.
+        The live pipeline connects faster-whisper, translation, Piper and WASAPI routing.
       </footer>
     </aside>
   );

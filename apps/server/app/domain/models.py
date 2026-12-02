@@ -10,6 +10,7 @@ from enum import StrEnum
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+from pydantic.alias_generators import to_camel
 
 
 def utc_now() -> datetime:
@@ -37,6 +38,20 @@ class HealthStatus(StrEnum):
 
 class Model(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class WireModel(Model):
+    """Base for API payloads whose JSON uses camelCase.
+
+    Python code keeps snake_case; FastAPI serializes by alias so the shared
+    TypeScript types stay idiomatic.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+        alias_generator=to_camel,
+        populate_by_name=True,
+    )
 
 
 class AudioFrame(Model):
@@ -144,3 +159,39 @@ class MeetingSummary(Model):
     summary: str = ""
     action_items: list[ActionItem] = Field(default_factory=list)
     decisions: list[str] = Field(default_factory=list)
+
+
+class ProgressSnapshot(WireModel):
+    """Current build progress shown in the In-App Orchestrator dashboard."""
+
+    phase: int = Field(ge=1, le=4)
+    percent_complete: int = Field(ge=0, le=100)
+    summary: str = ""
+    updated_at: datetime = Field(default_factory=utc_now)
+
+
+class ProgressUpdate(WireModel):
+    """Partial update; omitted fields are left unchanged."""
+
+    phase: int | None = Field(default=None, ge=1, le=4)
+    percent_complete: int | None = Field(default=None, ge=0, le=100)
+    summary: str | None = Field(default=None, max_length=8000)
+
+
+class ProgressReportEntry(WireModel):
+    id: str
+    phase: int = Field(ge=1, le=4)
+    percent_complete: int = Field(ge=0, le=100)
+    body: str
+    created_at: datetime
+
+
+class OrchestratorChatRequest(WireModel):
+    message: str = Field(min_length=1, max_length=4000)
+
+
+class OrchestratorChatResponse(WireModel):
+    reply: str
+    intent: str
+    progress: ProgressSnapshot
+    actions: list[str] = Field(default_factory=list)
