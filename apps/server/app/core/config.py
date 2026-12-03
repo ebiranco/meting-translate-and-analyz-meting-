@@ -52,23 +52,53 @@ class Settings(BaseSettings):
     # ``apps/server/data/voxlink.db`` regardless of the launch directory.
     database_url: str = "sqlite:///./voxlink.db"
 
+    # --- Audio capture -----------------------------------------------------
+    # Device names are matched case-insensitively against the WASAPI list.
+    audio_input_device: str | None = None
+    audio_output_device: str | None = None
+    audio_loopback_device: str | None = None
+    audio_sample_rate: int = Field(default=16_000, ge=8_000, le=48_000)
+    audio_frame_ms: int = Field(default=20, ge=10, le=100)
+    audio_ducking_db: float = -12.0
+
+    # --- VAD ---------------------------------------------------------------
+    vad_enabled: bool = True
+    vad_threshold: float = Field(default=0.5, ge=0.0, le=1.0)
+    vad_min_silence_ms: int = Field(default=600, ge=100, le=5_000)
+    vad_min_speech_ms: int = Field(default=250, ge=50, le=5_000)
+    vad_model_path: Path | None = None
+
     # --- STT (faster-whisper) ---------------------------------------------
     whisper_model: str = "small"
     whisper_compute_type: Literal["int8", "int8_float16", "float32"] = "int8"
     whisper_cpu_threads: int = Field(default=4, ge=1, le=32)
     whisper_beam_size: int = Field(default=1, ge=1, le=5)
+    stt_partial_interval_ms: int = Field(default=700, ge=200, le=5_000)
+    stt_max_buffer_ms: int = Field(default=30_000, ge=2_000, le=120_000)
 
     # --- Translation -------------------------------------------------------
-    # The concrete engine is chosen by the adapter in a later phase.
     translation_default_engine: str = "local-mt"
+    translation_max_context: int = Field(default=3, ge=0, le=20)
+    cloud_translation_base_url: str | None = None
+    cloud_translation_api_key: str | None = None
+    cloud_translation_model: str = "voxlink-mt"
 
     # --- TTS (hybrid: local Piper + optional cloud cloning) ----------------
     tts_mode: Literal["local", "cloud-clone"] = "local"
     piper_voice: str = "en_US-amy-low"
+    piper_model_path: Path | None = None
+    piper_binary: str = "piper"
     piper_speaker_id: int | None = None
     cloud_tts_base_url: str | None = None
     cloud_tts_api_key: str | None = None
     cloud_tts_voice_id: str | None = None
+    cloud_tts_timeout_s: float = Field(default=20.0, ge=1.0, le=120.0)
+
+    # --- Streaming / limits ------------------------------------------------
+    # Heavy models are loaded lazily on first use unless this is enabled.
+    preload_models: bool = False
+    ws_max_frame_bytes: int = Field(default=1_048_576, ge=4096, le=16_777_216)
+    ws_max_buffer_ms: int = Field(default=60_000, ge=5_000, le=600_000)
 
     # --- CORS --------------------------------------------------------------
     cors_origins: list[str] = [

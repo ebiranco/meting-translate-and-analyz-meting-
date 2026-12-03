@@ -33,11 +33,11 @@ _VOICE_RE = re.compile(
 
 _HELP = (
     "I am the local VoxLink orchestrator. I can:\n"
-    "• give a progress report — try \"Give me a progress report\"\n"
-    "• move the phase — \"Set phase to 3\"\n"
-    "• set completion — \"Set progress to 60%\"\n"
-    "• change the voice — \"Change the TTS voice to en_US-amy-medium\"\n"
-    "• switch TTS mode — \"Use cloud clone\" or \"Use local Piper\"\n"
+    '• give a progress report — try "Give me a progress report"\n'
+    '• move the phase — "Set phase to 3"\n'
+    '• set completion — "Set progress to 60%"\n'
+    '• change the voice — "Change the TTS voice to en_US-amy-medium"\n'
+    '• switch TTS mode — "Use cloud clone" or "Use local Piper"\n'
     "I only read and write the local SQLite database; nothing leaves this machine."
 )
 
@@ -75,10 +75,7 @@ def update_progress(update: ProgressUpdate) -> ProgressSnapshot:
         if update.phase is not None and update.phase != row.phase:
             row.phase = update.phase
             changes.append(f"phase -> {update.phase}")
-        if (
-            update.percent_complete is not None
-            and update.percent_complete != row.percent_complete
-        ):
+        if update.percent_complete is not None and update.percent_complete != row.percent_complete:
             row.percent_complete = update.percent_complete
             changes.append(f"progress -> {update.percent_complete}%")
         if update.summary is not None:
@@ -87,11 +84,7 @@ def update_progress(update: ProgressUpdate) -> ProgressSnapshot:
 
         if changes:
             row.updated_at = utc_now()
-            body = (
-                update.summary.strip()
-                if update.summary is not None
-                else "; ".join(changes)
-            )
+            body = update.summary.strip() if update.summary is not None else "; ".join(changes)
             session.add(
                 ProgressReport(
                     phase=row.phase,
@@ -142,6 +135,11 @@ def get_overrides() -> dict[str, str]:
         return {row.key: row.value for row in rows}
 
 
+def set_override(key: str, value: str) -> None:
+    """Persist one runtime preference (public entry point for the settings API)."""
+    _set_override(key, value)
+
+
 def _status_reply(progress: ProgressSnapshot) -> str:
     summary = progress.summary.strip() or "No summary recorded yet."
     return (
@@ -157,9 +155,7 @@ def chat(message: str) -> OrchestratorChatResponse:
     lowered = text.lower()
 
     if lowered in {"help", "?", "commands"} or "what can you do" in lowered:
-        return OrchestratorChatResponse(
-            reply=_HELP, intent="help", progress=get_progress()
-        )
+        return OrchestratorChatResponse(reply=_HELP, intent="help", progress=get_progress())
 
     # TTS mode first: "use cloud clone" also contains the word "voice" in some phrasings.
     if "cloud" in lowered and ("clone" in lowered or "tts" in lowered):
@@ -198,8 +194,7 @@ def chat(message: str) -> OrchestratorChatResponse:
     if "tts voice" in lowered or "piper voice" in lowered:
         return OrchestratorChatResponse(
             reply=(
-                "Tell me the voice id, for example: "
-                "\"Change the TTS voice to en_US-amy-medium\"."
+                'Tell me the voice id, for example: "Change the TTS voice to en_US-amy-medium".'
             ),
             intent="set_tts_voice",
             progress=get_progress(),
@@ -218,8 +213,7 @@ def chat(message: str) -> OrchestratorChatResponse:
 
     percent_match = _PERCENT_RE.search(text)
     if percent_match and any(
-        word in lowered
-        for word in ("progress", "percent", "complete", "set", "update", "done")
+        word in lowered for word in ("progress", "percent", "complete", "set", "update", "done")
     ):
         percent = min(100, max(0, int(percent_match.group(1))))
         progress = update_progress(ProgressUpdate(percent_complete=percent))
@@ -231,8 +225,7 @@ def chat(message: str) -> OrchestratorChatResponse:
         )
 
     if any(
-        phrase in lowered
-        for phrase in ("progress", "status", "report", "where are we", "how far")
+        phrase in lowered for phrase in ("progress", "status", "report", "where are we", "how far")
     ):
         progress = get_progress()
         return OrchestratorChatResponse(
@@ -243,8 +236,8 @@ def chat(message: str) -> OrchestratorChatResponse:
     return OrchestratorChatResponse(
         reply=(
             "I did not recognise that command. "
-            "Try \"Give me a progress report\", \"Set phase to 3\", "
-            "\"Set progress to 60%\" or \"Change the TTS voice to en_US-amy-medium\".\n"
+            'Try "Give me a progress report", "Set phase to 3", '
+            '"Set progress to 60%" or "Change the TTS voice to en_US-amy-medium".\n'
             f"Current status: phase {progress.phase} of 4, {progress.percent_complete}%."
         ),
         intent="unknown",
@@ -257,5 +250,6 @@ __all__ = [
     "get_overrides",
     "get_progress",
     "list_reports",
+    "set_override",
     "update_progress",
 ]

@@ -43,6 +43,14 @@ class AdapterDescriptor(BaseModel):
     cpu_capable: bool = True
 
 
+class AdapterUnavailableError(RuntimeError):
+    """Raised when an adapter's engine, model or device is not available.
+
+    The app must keep starting: the registry catches this per adapter and the
+    health endpoint reports the affected capability as degraded.
+    """
+
+
 class BaseAdapter(ABC):
     """Common lifecycle for every adapter."""
 

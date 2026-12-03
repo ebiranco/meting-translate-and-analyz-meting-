@@ -1,0 +1,5 @@
+# Sidecar binaries are built by scripts/build-sidecar.ps1.
+# Keep this file and a placeholder so the directory exists after a clone.
+*
+!.gitignore
+!.gitkeep

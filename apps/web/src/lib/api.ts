@@ -1,12 +1,21 @@
 import {
   API_BASE_URL,
   API_PATHS,
+  type AudioDevicesResponse,
+  type ExportResponse,
   type HealthResponse,
   type HealthStatus,
   type OrchestratorChatResponse,
   type ProgressReportEntry,
   type ProgressSnapshot,
   type ProgressUpdate,
+  type ReportView,
+  type SegmentCreate,
+  type SessionCreate,
+  type SessionDetail,
+  type SessionView,
+  type SettingsView,
+  type TranscriptPair,
 } from "@app/shared";
 
 export interface ApiState<T> {
@@ -79,4 +88,70 @@ export function sendOrchestratorMessage(message: string): Promise<OrchestratorCh
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ message }),
   });
+}
+
+export function fetchAudioDevices(signal?: AbortSignal): Promise<AudioDevicesResponse> {
+  return fetchJson<AudioDevicesResponse>(API_PATHS.audioDevices, { signal });
+}
+
+export function fetchSettings(signal?: AbortSignal): Promise<SettingsView> {
+  return fetchJson<SettingsView>(API_PATHS.settings, { signal });
+}
+
+export function listTtsVoices(signal?: AbortSignal): Promise<string[]> {
+  return fetchJson<{ voices: string[] }>(API_PATHS.ttsVoices, { signal }).then(
+    (response) => response.voices,
+  );
+}
+
+export function updateSetting(key: string, value: string): Promise<SettingsView> {
+  return fetchJson<SettingsView>(`${API_PATHS.settings}/${encodeURIComponent(key)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ value }),
+  });
+}
+
+export function fetchTtsVoices(signal?: AbortSignal): Promise<{ voices: string[] }> {
+  return fetchJson<{ voices: string[] }>(`${API_PATHS.tts}/voices`, { signal });
+}
+
+export function listSessions(signal?: AbortSignal): Promise<SessionView[]> {
+  return fetchJson<SessionView[]>(API_PATHS.sessions, { signal });
+}
+
+export function createSession(body: SessionCreate = {}): Promise<SessionView> {
+  return fetchJson<SessionView>(API_PATHS.sessions, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function endSession(id: string): Promise<SessionView> {
+  return fetchJson<SessionView>(`${API_PATHS.sessions}/${id}/end`, { method: "POST" });
+}
+
+export function appendSegment(id: string, body: SegmentCreate): Promise<TranscriptPair> {
+  return fetchJson<TranscriptPair>(`${API_PATHS.sessions}/${id}/segments`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function fetchSessionDetail(id: string, signal?: AbortSignal): Promise<SessionDetail> {
+  return fetchJson<SessionDetail>(`${API_PATHS.sessions}/${id}`, { signal });
+}
+
+export function generateReport(id: string): Promise<ReportView> {
+  return fetchJson<ReportView>(`${API_PATHS.sessions}/${id}/report`, { method: "POST" });
+}
+
+export function fetchReport(id: string, signal?: AbortSignal): Promise<ReportView> {
+  return fetchJson<ReportView>(`${API_PATHS.sessions}/${id}/report`, { signal });
+}
+
+export function exportSession(id: string): Promise<ExportResponse> {
+  return fetchJson<ExportResponse>(`${API_PATHS.sessions}/${id}/export`);
 }

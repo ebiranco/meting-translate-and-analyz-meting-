@@ -4,24 +4,30 @@ Run locally with:
 
     python -m uvicorn app.main:app --app-dir apps/server --reload
 
-The adapter registry is created empty in Phase 1. Concrete STT, translation,
-TTS and audio-router adapters are registered in the next phase.
+Adapters are constructed by :mod:`app.adapters.factory`; a missing engine or
+model never stops the app from starting.
 """
 
 from __future__ import annotations
 
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.adapters.factory import build_adapters
 from app.adapters.registry import AdapterRegistry
+from app.adapters.tts.service import HybridTtsService
 from app.api.router import api_router
 from app.api.routes.health import health as health_handler
 from app.core.config import Settings, get_settings
 from app.db.session import init_db
-from app.domain.models import HealthResponse
+from app.domain.models import AdapterKind, HealthResponse
+from app.services.runtime import RuntimeSettings
+
+logger = logging.getLogger("voxlink")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -32,10 +38,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         settings.ensure_directories()
         init_db()
         app.state.settings = settings
-        registry = AdapterRegistry()
-        # Phase 2+: registry.register(FasterWhisperAdapter(...)) and friends.
+
+        bundle = build_adapters(settings)
+        registry = AdapterRegistry(bundle.adapters)
         app.state.adapters = registry
-        await registry.load_all()
+        app.state.adapter_errors = list(bundle.errors)
+
+        for kind in AdapterKind:
+            for adapter in registry.of_kind(kind):
+                # Heavy STT/TTS models stay lazy unless explicitly preloaded:
+                # the app must start (and tests must pass) without weights.
+                if not settings.preload_models and kind in {AdapterKind.STT, AdapterKind.TTS}:
+                    continue
+                try:
+                    await adapter.load()
+                except Exception as exc:  # noqa: BLE001 - degrade, never crash
+                    app.state.adapter_errors.append(
+                        f"{adapter.descriptor.id}: {type(exc).__name__}: {exc}"
+                    )
+                    logger.warning("adapter %s failed to load: %s", adapter.descriptor.id, exc)
+
+        tts = bundle.tts if isinstance(bundle.tts, HybridTtsService) else None
+        runtime = RuntimeSettings(settings, tts)
+        runtime.apply_from_db()
+        app.state.runtime = runtime
+
         try:
             yield
         finally:

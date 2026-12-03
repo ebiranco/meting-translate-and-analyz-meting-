@@ -71,7 +71,8 @@
     }
   },
   "plugins": [
-    "@hueyexe/opencode-ensemble@0.21.5"
+    "@hueyexe/opencode-ensemble@0.21.5",
+    "@gitdamnit/checkpoint-orchestrator@2.0.0"
   ],
   "mcp": {
     "servers": {

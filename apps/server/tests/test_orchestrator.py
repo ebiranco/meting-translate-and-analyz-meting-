@@ -71,15 +71,11 @@ def test_orchestrator_reports_status(client: TestClient) -> None:
 
 
 def test_orchestrator_sets_phase_and_percent(client: TestClient) -> None:
-    phase = client.post(
-        "/api/v1/orchestrator/chat", json={"message": "Set phase to 4"}
-    )
+    phase = client.post("/api/v1/orchestrator/chat", json={"message": "Set phase to 4"})
     assert phase.json()["intent"] == "set_phase"
     assert phase.json()["progress"]["phase"] == 4
 
-    percent = client.post(
-        "/api/v1/orchestrator/chat", json={"message": "Set progress to 80%"}
-    )
+    percent = client.post("/api/v1/orchestrator/chat", json={"message": "Set progress to 80%"})
     assert percent.json()["intent"] == "set_progress"
     assert percent.json()["progress"]["percentComplete"] == 80
 

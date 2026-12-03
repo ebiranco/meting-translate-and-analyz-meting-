@@ -115,20 +115,28 @@ Health output automatically includes every registered adapter.
 3. Accept configuration via constructor arguments; no global state.
 4. Keep blocking work off the event loop (`asyncio.to_thread`, thread pool or process).
 5. Add a `Dummy`/fake test that exercises lifecycle and payload shapes.
-6. Register it in `main.py` behind a settings flag if it is optional.
+6. Register it in `app/adapters/factory.py` behind a settings flag if it is optional.
 7. Update `docs/ARCHITECTURE.md` if the data flow or egress changes.
 
 ## Error handling conventions
 
 - Adapter-specific failures raise `RuntimeError` subclasses defined next to the adapter.
-- Missing model files → `AdapterNotReadyError` (to be added with Phase 2).
+- Missing engine, model or credential → `AdapterUnavailableError`; the factory records it and
+  the app still starts. Routes translate it into a `503` with a readable message.
 - Cloud/network failures must be recoverable; the caller decides whether to fall back.
 - Never swallow exceptions silently; log with the adapter id and no secrets.
 
-## Why abstracts in Phase 1?
+## Registered implementations
 
-Shipping empty interfaces on purpose:
+| Kind | Module | Notes |
+|---|---|---|
+| STT | `adapters/stt/faster_whisper.py` | CTranslate2 int8, lazy load, VAD-friendly |
+| Translation | `adapters/translation/local_mt.py` | Offline table; `CloudMtAdapter` opt-in |
+| TTS | `adapters/tts/piper.py` + `cloud_clone.py` | Hybrid service with fallback |
+| Audio | `adapters/audio/wasapi.py` + `vad.py` | sounddevice capture, Silero/RMS VAD |
+
+## Why keep the abstraction?
 
 - Forces the API/UI to be written against capabilities, not one engine.
-- Lets Phase 2 add faster-whisper without touching routes or the frontend.
-- Keeps CI free of multi-gigabyte model downloads.
+- Swapping faster-whisper, the MT table or Piper is a factory change, not a rewrite.
+- Keeps CI free of multi-gigabyte model downloads: tests inject fakes.

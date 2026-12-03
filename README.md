@@ -3,13 +3,14 @@
 Real-time speech-to-speech translation and meeting assistant, built for personal use on
 **Windows 10** — targeting an iMac 2011 with **CPU-only inference**.
 
-> **Status: Phase 1 of 4 — repository foundation.**
-> The monorepo, adapter contracts, health endpoint, React/Tauri shell and design system are in
-> place. Audio capture, model inference and meeting reports are intentionally not implemented yet.
+> **Status: Phase 4 of 4 — complete.**
+> Live audio capture, streaming transcription, translation, speech output, teleprompter,
+> bilingual reports and desktop packaging are implemented. Heavy models load lazily and every
+> engine degrades gracefully when its weights or credentials are missing.
 
 ---
 
-## What this project will do
+## What this project does
 
 - Capture microphone and system audio (loopback) during calls and meetings.
 - Transcribe speech locally with **faster-whisper** (CTranslate2, int8, CPU).
@@ -17,6 +18,7 @@ Real-time speech-to-speech translation and meeting assistant, built for personal
 - Speak the translation with **Piper** locally, or optionally with a cloud voice-cloning API.
 - Keep a transcript, then generate meeting notes, decisions and action items.
 - Show everything in a Tauri 2 desktop app backed by a local FastAPI service.
+- Follow a script in the teleprompter with fuzzy matching and time-budget warnings.
 
 Everything local runs on CPU. Cloud is opt-in, never required for core functionality.
 
@@ -105,8 +107,14 @@ Desktop build (requires Rust):
 
 ```powershell
 npm run tauri:dev      # dev window pointed at Vite on 127.0.0.1:5173
+npm run sidecar        # freeze the FastAPI backend with PyInstaller
 npm run tauri:build    # MSI/NSIS installer in apps/desktop/src-tauri/target/release/bundle
 ```
+
+`npm run sidecar` writes `apps/desktop/src-tauri/binaries/voxlink-server-<target-triple>.exe`,
+which the Tauri shell starts automatically and stops on exit. Model weights are never embedded;
+point `VOXLINK_MODELS_DIR` at a folder next to the installed app. See
+[docs/PACKAGING.md](docs/PACKAGING.md).
 
 ## Scripts
 
@@ -117,6 +125,7 @@ npm run tauri:build    # MSI/NSIS installer in apps/desktop/src-tauri/target/rel
 | `npm run build` | Typecheck + production build of the React app |
 | `npm run typecheck` | TypeScript project references for web + shared |
 | `npm run server` | FastAPI with reload on port 8000 |
+| `npm run sidecar` | Build the PyInstaller backend sidecar |
 | `npm run check` | Typecheck, lint, backend tests and production build |
 | `npm run tauri` | Pass-through to the Tauri CLI |
 
@@ -139,6 +148,20 @@ rules.
 |---|---|---|
 | `GET` | `/api/v1/health` | Service status, device and adapter inventory |
 | `GET` | `/health` | Unversioned alias for supervisors |
+| `GET` | `/api/v1/audio/devices` | WASAPI input, output and loopback devices |
+| `POST` | `/api/v1/stt` | Batch transcription of an uploaded clip |
+| `WS` | `/api/v1/stt/stream` | Streaming PCM16 → partial/final transcript events |
+| `POST` | `/api/v1/translation` | Translate one utterance (local MT, cloud opt-in) |
+| `POST` | `/api/v1/translation/batch` | Translate a batch in order |
+| `GET` | `/api/v1/tts/voices` | Available Piper/cloud voices |
+| `POST` | `/api/v1/tts/speak` | Streaming PCM16 speech |
+| `GET`/`PUT` | `/api/v1/settings` | Effective runtime settings; live TTS hot-reload |
+| `GET`/`POST` | `/api/v1/sessions` | List and create meeting sessions |
+| `GET` | `/api/v1/sessions/{id}` | Session with bilingual pairs and report |
+| `POST` | `/api/v1/sessions/{id}/end` | Close a recording session |
+| `POST` | `/api/v1/sessions/{id}/segments` | Append a typed utterance |
+| `GET`/`POST` | `/api/v1/sessions/{id}/report` | Read or generate the bilingual report |
+| `GET` | `/api/v1/sessions/{id}/export` | Markdown export |
 | `GET` | `/api/v1/progress` | Current build phase, percentage and summary |
 | `PUT` | `/api/v1/progress` | Partial update; appends an audit entry |
 | `GET` | `/api/v1/progress/reports` | Recent progress reports, newest first |
@@ -146,7 +169,8 @@ rules.
 | `GET` | `/docs` | OpenAPI UI |
 | `GET` | `/openapi.json` | OpenAPI schema |
 
-Phase 1 registers **zero** adapters; a healthy response with empty adapter lists is expected.
+Adapters register at startup; missing engines or model weights mark that adapter unavailable but
+never prevent the API from serving.
 
 ## In-App Orchestrator
 
@@ -214,9 +238,24 @@ the phase plan.
 
 ## Configuration
 
-`opencode.json` defines a `deepseek` provider alias (backed by the OpenCode provider catalog)
-and sets `deepseek/deepseek-v4.1-flash` as the default model for orchestration and heavy coding.
-Sub-agents are intentionally not defined yet.
+Runtime settings live in `apps/server/app/core/config.py` (`pydantic-settings`, `VOXLINK_`
+prefix). User preferences for TTS mode and voice are stored in SQLite (`setting_overrides`) and
+pushed into the live adapter without a restart — from the settings pane or from the orchestrator.
+
+Key environment variables:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `VOXLINK_STT_MODEL` | `small` | faster-whisper model (`tiny`/`base`/`small`/`medium`) |
+| `VOXLINK_STT_CPU_THREADS` | `4` | STT thread budget |
+| `VOXLINK_TTS_MODE` | `local` | `local` (Piper) or `cloud-clone` |
+| `VOXLINK_TTS_CPU_THREADS` | `2` | Piper thread budget |
+| `VOXLINK_PRELOAD_MODELS` | `false` | Load heavy models at startup |
+| `VOXLINK_MODELS_DIR` | `apps/server/models` | Model weights root |
+| `VOXLINK_DATABASE_URL` | `sqlite:///./voxlink.db` | SQLite location |
+
+`opencode.json` defines the development agent team (architect, audio/STT/translation/TTS
+engineers, backend, frontend, database, summarizer, QA) with per-agent model routing.
 
 ## License
 

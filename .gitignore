@@ -60,3 +60,6 @@ desktop.ini
 # OpenVorld and other local monitoring harnesses live here.
 # Nothing under tools/ may be imported by apps/ or packages/.
 tools/
+
+# Agent checkpoint/runtime state is machine-local.
+.opencode/state/

@@ -9,16 +9,25 @@ export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0
 export const API_PATHS = {
   health: "/api/v1/health",
   stt: "/api/v1/stt",
+  sttStream: "/api/v1/stt/stream",
   translation: "/api/v1/translation",
   tts: "/api/v1/tts",
+  ttsSpeak: "/api/v1/tts/speak",
+  ttsVoices: "/api/v1/tts/voices",
+  audioDevices: "/api/v1/audio/devices",
   sessions: "/api/v1/sessions",
   progress: "/api/v1/progress",
   progressReports: "/api/v1/progress/reports",
   orchestratorChat: "/api/v1/orchestrator/chat",
+  settings: "/api/v1/settings",
 } as const;
 
-/** Audio capture defaults. 16 kHz mono PCM16 is what faster-whisper expects. */
-export const AUDIO = {
+/** Absolute WebSocket URL for a backend path, derived from the HTTP base URL. */
+export function apiWebSocketUrl(path: string): string {
+  return `${API_BASE_URL.replace(/^http/, "ws")}${path}`;
+}
+
+/** Audio capture defaults. 16 kHz mono PCM16 is what faster-whisper expects. */export const AUDIO = {
   sampleRate: 16_000,
   channels: 1,
   frameDurationMs: 20,

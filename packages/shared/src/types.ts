@@ -129,3 +129,135 @@ export interface OrchestratorChatResponse {
   progress: ProgressSnapshot;
   actions: string[];
 }
+
+export type SessionStatus = "recording" | "completed";
+export type DeviceKind = "input" | "output" | "loopback";
+
+export interface DeviceInfo {
+  id: string;
+  name: string;
+  kind: DeviceKind;
+  channels: number;
+  sampleRate: number;
+  isDefault: boolean;
+  isLoopback: boolean;
+}
+
+export interface AudioDevicesResponse {
+  inputs: DeviceInfo[];
+  outputs: DeviceInfo[];
+  loopback: DeviceInfo[];
+  available: boolean;
+  detail: string | null;
+}
+
+export interface TranscriptSegmentView {
+  id: string;
+  sessionId: string;
+  speaker: string;
+  language: string;
+  text: string;
+  startMs: number;
+  endMs: number;
+  confidence: number | null;
+  isFinal: boolean;
+  createdAt: IsoTimestamp;
+}
+
+export interface TranscriptPair {
+  segmentId: string;
+  speaker: string;
+  sourceLanguage: string;
+  sourceText: string;
+  targetLanguage: string;
+  translatedText: string;
+  startMs: number;
+  endMs: number;
+  isFinal: boolean;
+}
+
+export interface TranslationPayload {
+  targetLanguage: string;
+  text: string;
+  engine: string;
+  latencyMs: number | null;
+}
+
+/** Server -> client WebSocket message. */
+export interface StreamEvent {
+  type: "partial" | "final" | "error" | "ready";
+  segmentId: string | null;
+  text: string | null;
+  language: string | null;
+  startMs: number | null;
+  endMs: number | null;
+  confidence: number | null;
+  level: number | null;
+  translation: TranslationPayload | null;
+  message: string | null;
+}
+
+export interface SessionCreate {
+  title?: string;
+  sourceLanguage?: string;
+  targetLanguage?: string;
+}
+
+export interface SessionView {
+  id: string;
+  title: string;
+  status: SessionStatus;
+  sourceLanguage: string;
+  targetLanguage: string;
+  startedAt: IsoTimestamp;
+  endedAt: IsoTimestamp | null;
+  segmentCount: number;
+}
+
+export interface SegmentCreate {
+  speaker?: string;
+  language?: string;
+  text: string;
+  startMs?: number;
+  endMs?: number;
+  confidence?: number | null;
+}
+
+export interface ActionItemView {
+  id: string;
+  text: string;
+  owner: string | null;
+  dueDate: string | null;
+  done: boolean;
+}
+
+export interface ReportView {
+  id: string;
+  sessionId: string;
+  title: string;
+  generatedAt: IsoTimestamp;
+  summary: string;
+  decisions: string[];
+  actionItems: ActionItemView[];
+  participants: string[];
+  durationMs: number;
+}
+
+export interface SessionDetail {
+  session: SessionView;
+  pairs: TranscriptPair[];
+  report: ReportView | null;
+}
+
+export interface ExportResponse {
+  filename: string;
+  markdown: string;
+}
+
+export interface SettingsView {
+  ttsMode: string;
+  ttsVoice: string;
+  ttsLoaded: boolean;
+  translatorEngine: string;
+  overrides: Record<string, string>;
+}

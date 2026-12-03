@@ -1,0 +1,2 @@
+# Placeholder so apps/desktop/src-tauri/binaries exists in a fresh clone.
+# The PyInstaller sidecar is written here by scripts/build-sidecar.ps1.

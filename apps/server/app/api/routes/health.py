@@ -27,10 +27,10 @@ def _registry(request: Request) -> AdapterRegistry:
     summary="Service and adapter health",
 )
 async def health(request: Request) -> HealthResponse:
-    """Report process health plus the adapters currently loaded.
+    """Report process health plus the adapters currently registered.
 
-    Phase 1 registers no concrete adapters, so empty inventories are expected
-    and still count as healthy: the service itself is answering.
+    A missing engine only removes that adapter from the inventory; the service
+    itself is still healthy as long as it answers.
     """
     settings: Settings = request.app.state.settings
     registry = _registry(request)

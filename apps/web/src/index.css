@@ -174,3 +174,36 @@
     radial-gradient(60rem 32rem at 15% -10%, color-mix(in oklch, var(--color-primary) 22%, transparent), transparent 65%),
     radial-gradient(48rem 28rem at 95% 0%, color-mix(in oklch, var(--color-chart-2) 16%, transparent), transparent 60%);
 }
+
+/* Glassmorphism surfaces: translucent card + blur, tuned per theme via tokens. */
+@utility glass {
+  background-color: color-mix(in oklch, var(--color-card) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-color: color-mix(in oklch, var(--color-border) 65%, transparent);
+}
+
+@utility glass-strong {
+  background-color: color-mix(in oklch, var(--color-card) 88%, transparent);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border-color: color-mix(in oklch, var(--color-border) 75%, transparent);
+}
+
+@utility glass-panel {
+  background-color: color-mix(in oklch, var(--color-card) 55%, transparent);
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+}
+
+/* Animated gradient hairline used by the current teleprompter line. */
+@utility text-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-foreground) 0%,
+    color-mix(in oklch, var(--color-primary) 70%, var(--color-foreground)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

@@ -36,6 +36,17 @@ class HealthStatus(StrEnum):
     DOWN = "down"
 
 
+class SessionStatus(StrEnum):
+    RECORDING = "recording"
+    COMPLETED = "completed"
+
+
+class DeviceKind(StrEnum):
+    INPUT = "input"
+    OUTPUT = "output"
+    LOOPBACK = "loopback"
+
+
 class Model(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -195,3 +206,159 @@ class OrchestratorChatResponse(WireModel):
     intent: str
     progress: ProgressSnapshot
     actions: list[str] = Field(default_factory=list)
+
+
+# --- Audio devices ---------------------------------------------------------
+
+
+class DeviceInfo(WireModel):
+    """A capture or playback endpoint exposed to the device picker."""
+
+    id: str
+    name: str
+    kind: DeviceKind
+    channels: int = Field(default=1, ge=1, le=64)
+    sample_rate: int = Field(default=16_000, ge=8_000, le=192_000)
+    is_default: bool = False
+    is_loopback: bool = False
+
+
+class AudioDevicesResponse(WireModel):
+    inputs: list[DeviceInfo] = Field(default_factory=list)
+    outputs: list[DeviceInfo] = Field(default_factory=list)
+    loopback: list[DeviceInfo] = Field(default_factory=list)
+    available: bool = False
+    detail: str | None = None
+
+
+# --- Live transcript -------------------------------------------------------
+
+
+class TranscriptSegmentView(WireModel):
+    id: str
+    session_id: str
+    speaker: str = "unknown"
+    language: str
+    text: str
+    start_ms: int = Field(ge=0)
+    end_ms: int = Field(ge=0)
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    is_final: bool = True
+    created_at: datetime = Field(default_factory=utc_now)
+
+
+class TranscriptPair(WireModel):
+    """One transcript line with its translation, for the bilingual report."""
+
+    segment_id: str
+    speaker: str
+    source_language: str
+    source_text: str
+    target_language: str
+    translated_text: str
+    start_ms: int = Field(ge=0)
+    end_ms: int = Field(ge=0)
+    is_final: bool = True
+
+
+class TranslationPayload(WireModel):
+    target_language: str
+    text: str
+    engine: str
+    latency_ms: float | None = None
+
+
+class StreamEvent(WireModel):
+    """Server -> client WebSocket message.
+
+    ``partial`` events replace the line with the same ``segment_id``; ``final``
+    events are append-only and include the translation when a target language
+    was requested. ``error`` carries a human-readable ``message``.
+    """
+
+    type: Literal["partial", "final", "error", "ready"]
+    segment_id: str | None = None
+    text: str | None = None
+    language: str | None = None
+    start_ms: int | None = None
+    end_ms: int | None = None
+    confidence: float | None = None
+    level: float | None = None
+    translation: TranslationPayload | None = None
+    message: str | None = None
+
+
+# --- Sessions & reports ----------------------------------------------------
+
+
+class SessionCreate(WireModel):
+    title: str = Field(default="Untitled meeting", max_length=200)
+    source_language: str = "auto"
+    target_language: str = "en"
+
+
+class SessionView(WireModel):
+    id: str
+    title: str
+    status: SessionStatus
+    source_language: str
+    target_language: str
+    started_at: datetime
+    ended_at: datetime | None = None
+    segment_count: int = 0
+
+
+class SegmentCreate(WireModel):
+    """Append a final transcript line (used when the WS is not in use)."""
+
+    speaker: str = "unknown"
+    language: str = "auto"
+    text: str = Field(min_length=1)
+    start_ms: int = Field(default=0, ge=0)
+    end_ms: int = Field(default=0, ge=0)
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+
+
+class ActionItemView(WireModel):
+    id: str
+    text: str
+    owner: str | None = None
+    due_date: str | None = None
+    done: bool = False
+
+
+class ReportView(WireModel):
+    id: str
+    session_id: str
+    title: str
+    generated_at: datetime
+    summary: str
+    decisions: list[str] = Field(default_factory=list)
+    action_items: list[ActionItemView] = Field(default_factory=list)
+    participants: list[str] = Field(default_factory=list)
+    duration_ms: int = 0
+
+
+class SessionDetail(WireModel):
+    session: SessionView
+    pairs: list[TranscriptPair] = Field(default_factory=list)
+    report: ReportView | None = None
+
+
+class ExportResponse(WireModel):
+    filename: str
+    markdown: str
+
+
+class SettingsView(WireModel):
+    """Effective runtime settings plus the raw persisted overrides."""
+
+    tts_mode: str
+    tts_voice: str
+    tts_loaded: bool
+    translator_engine: str
+    overrides: dict[str, str] = Field(default_factory=dict)
+
+
+class SettingUpdate(WireModel):
+    value: str = Field(min_length=1, max_length=200)

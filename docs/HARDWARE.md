@@ -70,13 +70,27 @@ Profiles exposed in the UI (`packages/shared/src/constants.ts`):
 - Install CPU-only builds. Do not install `onnxruntime-gpu`, CUDA toolkits or `torch` with CUDA.
 - Keep the virtualenv on the SSD, not a spinning disk.
 
-## Measurement plan (Phase 3)
+## Measurement plan (Phase 4)
 
 1. Instrument each pipeline stage with monotonic timestamps.
 2. Log p50/p95 latency per stage to a local JSONL file (no telemetry).
 3. Record CPU and RAM with Windows Performance Monitor during a 30-minute meeting.
 4. Tune thread counts until STT and TTS stop contending.
 5. Publish results in this document.
+
+### Current budget check
+
+The Phase 4 design keeps the live process inside the 3 GB target:
+
+| State | Expected resident memory |
+|---|---|
+| API + SQLite + UI, no models loaded | ~200–300 MB |
+| `small` int8 whisper loaded | +1.5–2.0 GB |
+| Piper low/medium voice loaded | +150–300 MB |
+| Peak (both loaded, one session) | **~2.2–2.6 GB** |
+
+Models are lazy by default (`VOXLINK_PRELOAD_MODELS=false`), so an idle install stays small. Use
+`tiny` on 8 GB machines if the browser and a call client are running at the same time.
 
 ## What will not work well
 

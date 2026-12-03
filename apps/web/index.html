@@ -9,6 +9,16 @@
       content="VoxLink — real-time speech-to-speech translation and meeting assistant, local-first on CPU."
     />
     <title>VoxLink</title>
+    <script>
+      // Apply the saved theme before first paint to avoid a flash.
+      try {
+        var saved = localStorage.getItem("voxlink-theme");
+        if (saved === "light") document.documentElement.classList.remove("dark");
+        else document.documentElement.classList.add("dark");
+      } catch (error) {
+        /* storage unavailable */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

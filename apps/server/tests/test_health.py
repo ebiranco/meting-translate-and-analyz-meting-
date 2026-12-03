@@ -24,7 +24,12 @@ def test_health_reports_ok(client: TestClient, path: str) -> None:
     assert body["service"] == "voxlink-server"
     assert body["device"] == "cpu"
     assert body["environment"] in {"development", "test", "production"}
-    assert body["adapters"] == {"stt": [], "translation": [], "tts": [], "audio_router": []}
+    adapters = body["adapters"]
+    assert set(adapters) == {"stt", "translation", "tts", "audio_router"}
+    assert "faster-whisper" in adapters["stt"]
+    assert "local-mt" in adapters["translation"]
+    assert "hybrid" in adapters["tts"]
+    assert "wasapi" in adapters["audio_router"]
     assert {check["name"] for check in body["checks"]} == {"adapters", "storage"}
 
 

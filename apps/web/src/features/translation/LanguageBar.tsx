@@ -73,7 +73,7 @@ export function LanguageBar({
 
       <span className="text-muted-foreground ml-auto hidden items-center gap-1.5 pb-1 text-[11px] lg:flex">
         <Sparkles className="size-3.5" aria-hidden="true" />
-        Streaming mode lands in Phase 2
+        Streaming transcription · auto-detect available
       </span>
     </div>
   );

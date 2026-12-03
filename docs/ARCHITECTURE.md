@@ -13,24 +13,25 @@
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
 │ Tauri 2 (Rust)  apps/desktop                                             │
-│  • window, lifecycle, future auto-update                                 │
+│  • window, lifecycle, sidecar supervision                                 │
 │  • no audio or ML logic                                                  │
 │                                                                          │
 │  ┌────────────────────────────────────────────────────────────────────┐  │
 │  │ WebView2 → apps/web (React 19 + Vite build)                        │  │
-│  │  • session UI, transcript, settings, report view                   │  │
-│  │  • fetch() to the local API                                        │  │
+│  │  • session UI, transcript, teleprompter, settings, report view      │  │
+│  │  • fetch() + WebSocket to the local API                            │  │
 │  └───────────────▲────────────────────────────────────────────────────┘  │
 └──────────────────│───────────────────────────────────────────────────────┘
-                   │ HTTP / JSON (+ future SSE/WebSocket)
+                   │ HTTP / JSON + WebSocket
 ┌──────────────────▼───────────────────────────────────────────────────────┐
 │ FastAPI  apps/server  (127.0.0.1:8000)                                   │
+│  bundled as voxlink-server.exe in packaged builds                        │
 │                                                                          │
-│  api/routes ── services (future) ── adapters                             │
-│                                      ├── STTAdapter                     │
-│                                      ├── TranslationAdapter             │
-│                                      ├── TTSAdapter                     │
-│                                      └── AudioRouter                    │
+│  api/routes ── services ── adapters                                      │
+│                              ├── STTAdapter                             │
+│                              ├── TranslationAdapter                     │
+│                              ├── TTSAdapter                             │
+│                              └── AudioRouter                            │
 │                                                                          │
 │  SQLAlchemy / SQLite  •  pydantic-settings  •  adapter registry          │
 └──────────────────────────────────────────────────────────────────────────┘
@@ -45,7 +46,7 @@ Why a separate backend instead of Rust commands?
 
 The backend binds to `127.0.0.1` only. It is not a public server.
 
-## Data flow (target, Phase 3)
+## Data flow (live pipeline, Phase 4)
 
 ```
 mic / system loopback
@@ -56,6 +57,9 @@ mic / system loopback
         │                                ▼
         │                        STTAdapter (faster-whisper)
         │                                │ partial + final segments
+        │                                ▼
+        │                     WebSocket /stt/stream (JSON events)
+        │                                │
         │                                ▼
         │                        TranslationAdapter
         │                                │ translated text
@@ -69,6 +73,22 @@ mic / system loopback
 Transcript segments are persisted after the final hypothesis. Meeting summaries are generated
 from the stored transcript, not from live audio.
 
+### Streaming protocol
+
+The browser sends **binary** frames of little-endian PCM16, 16 kHz mono. The server replies with
+JSON `StreamEvent` messages (`by_alias` camelCase):
+
+| Type | Meaning |
+|---|---|
+| `ready` | The engine is loaded; audio frames are accepted |
+| `partial` | In-progress hypothesis for a segment id |
+| `final` | Final text plus an optional translation payload |
+| `error` | Non-fatal engine error; the socket stays open when possible |
+
+`sessionId` and `targetLanguage` are query parameters. When `sessionId` is present, finals are
+translated server-side and persisted through the repository, so a reload shows the same lines.
+
+
 ## Layers
 
 | Layer | Location | May import |
@@ -77,11 +97,12 @@ from the stored transcript, not from live audio.
 | Adapter contracts | `app/adapters/base.py` | domain models |
 | Adapter registry | `app/adapters/registry.py` | contracts, domain |
 | API routes | `app/api/routes/` | registry, domain, config |
-| Services (future) | `app/services/` | adapters via registry, domain, db |
+| Services | `app/services/` | adapters via registry, domain, db |
 | Persistence | `app/db/` | SQLAlchemy, config |
 
-Concrete adapters live under `app/adapters/<kind>/<engine>.py` and are imported **only** by the
-startup wiring in `app/main.py`.
+Concrete adapters live under `app/adapters/<kind>/<engine>.py` and are constructed **only** by
+`app/adapters/factory.py`, called from the FastAPI lifespan. A missing engine raises
+`AdapterUnavailableError` and is recorded in `app.state.adapter_errors`; startup continues.
 
 ## Adapter pattern
 
@@ -121,21 +142,29 @@ failure falls back to Piper and reports a warning; it never blocks the session.
 ## Persistence
 
 SQLAlchemy 2.x with SQLite (`apps/server/data/voxlink.db` by default). Tables are created on
-startup by `init_db()`. Currently shipped:
+startup by `init_db()`:
 
 - `progress` — singleton row (`id = 1`) with `phase` (1–4), `percent_complete` (0–100),
   `summary` and `updated_at`; CHECK constraints stop a bad write from corrupting the dashboard.
 - `progress_reports` — append-only audit trail of progress updates.
-- `setting_overrides` — persisted runtime preferences (for example `tts_voice`), so an
-  orchestrator change survives a restart without mutating process-wide settings.
+- `setting_overrides` — persisted runtime preferences (`tts_mode`, `tts_voice`), so a change
+  survives a restart without mutating process-wide settings.
+- `meeting_sessions` — one row per recorded meeting, with status and language pair.
+- `transcript_segments` — final/partial lines with speaker, timing and confidence.
+- `translations` — one translated text per segment and target language.
+- `meeting_reports` — generated summary and decisions for a session.
+- `action_items` — extracted tasks with owner, due date and completion flag.
 
-Planned:
+All writes go through `app/db/repository.py`, which is the single place that maps rows to the
+Pydantic domain models returned by the API.
 
-- `meeting_sessions`
-- `transcript_segments`
-- `translations`
-- `meeting_reports`
-- `action_items`
+### Runtime settings bridge
+
+`app/services/runtime.py` (`RuntimeSettings`) is the only path that changes a live adapter from a
+stored preference. The settings route and the orchestrator both call `orchestrator.set_override`
+and then `runtime.apply_from_db()`, which pushes `tts_mode`/`tts_voice` into
+`HybridTtsService.apply_overrides`. The UI and chat therefore cannot disagree about the active
+voice, and no restart is required.
 
 Relative SQLite URLs resolve against `data_dir`, so the server behaves the same regardless of the
 working directory.
