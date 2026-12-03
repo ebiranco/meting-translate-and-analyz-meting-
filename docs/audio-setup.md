@@ -1,5 +1,9 @@
 # Audio setup — AirPods, Bluetooth headsets and VoiceMeeter Banana
 
+> New to the project? Start with [MANUAL-SETUP.md](MANUAL-SETUP.md) — it walks through the
+> one-command launcher, the VoiceMeeter/VB-Cable installers and the AirPods profile fix in order.
+> This document goes deeper on sample rates and routing scenarios.
+
 This guide configures Windows 10 + VoxLink for a Bluetooth headset (AirPods or similar) with
 VoiceMeeter Banana. It covers the two failure modes that dominate real calls:
 

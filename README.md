@@ -75,6 +75,19 @@ No GPU, CUDA or Vulkan runtime is expected or used.
 
 ## Quick start
 
+The fastest path — one command that checks prerequisites, installs what is missing, starts both
+servers and opens the browser:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/run-app.ps1
+# or: npm start
+```
+
+The VoiceMeeter / AirPods audio setup needs Administrator rights and GUI installers, so it stays
+manual: follow [docs/MANUAL-SETUP.md](docs/MANUAL-SETUP.md).
+
+Manual equivalent:
+
 ```powershell
 # 1. JavaScript dependencies
 npm install

@@ -114,6 +114,7 @@ The target machine has no usable GPU. This is a hard design constraint:
 
 ```powershell
 npm install                              # JS workspace deps
+npm start                                # one-click: checks, installs, runs API + UI
 npm run dev                              # Vite (web)
 npm run build                            # typecheck + production build
 npm run typecheck                        # tsc project references

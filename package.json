@@ -12,6 +12,7 @@
     "node": ">=20.19"
   },
   "scripts": {
+    "start": "powershell -ExecutionPolicy Bypass -File scripts/run-app.ps1",
     "dev": "npm run dev --workspace @app/web",
     "dev:desktop": "npm run tauri:dev --workspace @app/desktop",
     "build": "npm run build --workspaces --if-present",

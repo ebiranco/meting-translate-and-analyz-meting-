@@ -131,6 +131,14 @@ class Settings(BaseSettings):
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.models_dir.mkdir(parents=True, exist_ok=True)
 
+        # A custom VOXLINK_DATABASE_URL may point at a nested folder; SQLite
+        # refuses to create the file if its parent does not exist.
+        url = self.resolved_database_url
+        if url.startswith("sqlite:///"):
+            target = Path(url.removeprefix("sqlite:///"))
+            if str(target) != ":memory:":
+                target.expanduser().parent.mkdir(parents=True, exist_ok=True)
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
