@@ -227,11 +227,16 @@ All settings use the `VOXLINK_` environment prefix and load from `apps/server/.e
 
 - Unit tests for adapter contracts, registry behavior and health payloads.
 - Adapter implementations tested with tiny fixture models or fakes; CI never downloads weights.
-- Frontend typecheck plus production build is the Phase 1 gate.
-- End-to-end latency measurements belong in `docs/HARDWARE.md` once Phase 3 lands.
+- Repository tests use a temporary SQLite database and cover bilingual segments, reports and export.
+- API tests cover settings hot-reload, streaming contracts and the session lifecycle.
+- Frontend typecheck plus production build is the release gate; `npm run check` runs both.
+- Memory budget verification: `scripts/measure-memory.ps1` samples the live processes and fails
+  above the 3 GB ceiling documented in `docs/HARDWARE.md`.
 
 ## Known trade-offs
 
-- HTTP JSON is enough for control messages; streaming audio will need WebSocket or SSE in Phase 3.
-- SQLite is sufficient for personal use; no migration framework is configured yet.
-- The Rust shell does not sidecar the Python process yet; Phase 4 adds packaging/lifecycle.
+- HTTP JSON handles control messages; live audio uses the WebSocket at `/api/v1/stt/stream`.
+- SQLite is sufficient for personal use; schema changes are additive and applied on startup.
+- The deterministic orchestrator is intentionally offline. Replacing it with a local LLM only
+  requires changing `app/services/orchestrator.py`, not the route or the UI.
+- The Rust shell supervises the sidecar but does not implement tray/auto-start yet (deferred).

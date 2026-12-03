@@ -16,6 +16,9 @@ apps/desktop/src-tauri/gen/schemas/
 apps/desktop/src-tauri/gen/android/
 apps/desktop/src-tauri/gen/apple/
 
+# --- Build scratch ---
+.build/
+
 # --- Python ---
 __pycache__/
 *.py[cod]

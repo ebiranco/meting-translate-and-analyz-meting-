@@ -1,4 +1,14 @@
-import { ClipboardCheck, Eraser, Loader2, Mic, Send, Square, Timer } from "lucide-react";
+import {
+  ClipboardCheck,
+  Eraser,
+  Loader2,
+  Mic,
+  Send,
+  Square,
+  Timer,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +19,7 @@ import { MicMeter } from "@/features/audio/MicMeter";
 import { LanguageBar } from "@/features/translation/LanguageBar";
 import { LiveTranscript } from "@/features/translation/LiveTranscript";
 import { useLiveSession } from "@/hooks/use-live-session";
+import { useSpeech } from "@/hooks/use-speech";
 import { formatClock } from "@/lib/format";
 
 const PIPELINE = ["Mic / loopback", "VAD", "faster-whisper", "MT", "Piper"];
@@ -38,10 +49,20 @@ export function TranslationPane({ onOpenReport }: { onOpenReport?: () => void })
     addUtterance,
   } = useLiveSession();
 
+  const {
+    speak,
+    stop: stopSpeech,
+    speaking,
+    error: speechError,
+  } = useSpeech();
+
   const [draft, setDraft] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
+
+  const latestSegment = segments.length > 0 ? segments[segments.length - 1] : null;
+  const latestTranslation = latestSegment ? (translations[latestSegment.id] ?? "") : "";
 
   useEffect(() => {
     if (!recording || !session?.startedAt) return;
@@ -97,6 +118,21 @@ export function TranslationPane({ onOpenReport }: { onOpenReport?: () => void })
             <Timer className="size-3.5" aria-hidden="true" />
             {formatClock(elapsedMs)}
           </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              void (speaking
+                ? stopSpeech()
+                : speak(latestTranslation, targetLanguage))
+            }
+            disabled={!latestTranslation}
+            aria-label={speaking ? "Stop translated speech" : "Speak the latest translation"}
+            title="Synthesize the latest translation with the active voice"
+          >
+            {speaking ? <VolumeX /> : <Volume2 />}
+            {speaking ? "Stop voice" : "Speak"}
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -167,12 +203,12 @@ export function TranslationPane({ onOpenReport }: { onOpenReport?: () => void })
         </Button>
       </div>
 
-      {error ? (
+      {error || speechError ? (
         <p
           role="alert"
           className="border-destructive/30 bg-destructive/10 text-destructive mx-5 mt-3 rounded-md border px-3 py-2 text-[12px]"
         >
-          {error}
+          {error ?? speechError}
         </p>
       ) : null}
 

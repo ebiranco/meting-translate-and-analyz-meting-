@@ -261,3 +261,12 @@ export interface SettingsView {
   translatorEngine: string;
   overrides: Record<string, string>;
 }
+
+/** Wire payload for `POST /api/v1/tts/speak` (camelCase on the wire). */
+export interface SpeechSynthesisRequest {
+  text: string;
+  language?: string;
+  mode?: "local" | "cloud-clone";
+  voiceId?: string;
+  sampleRate?: number;
+}

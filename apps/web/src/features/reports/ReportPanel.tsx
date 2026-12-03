@@ -14,19 +14,7 @@ import {
   generateReport,
   listSessions,
 } from "@/lib/api";
-
-function downloadMarkdown(filename: string, markdown: string) {
-  const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.rel = "noopener";
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(url);
-}
+import { downloadText } from "@/lib/download";
 
 /** Session history + side-by-side bilingual transcript and Summarizer report. */
 export function ReportPanel({ className }: { className?: string }) {
@@ -116,7 +104,7 @@ export function ReportPanel({ className }: { className?: string }) {
     setError(null);
     try {
       const result = await exportSession(selectedId);
-      downloadMarkdown(result.filename, result.markdown);
+      downloadText(result.filename, result.markdown);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not export the meeting");
     } finally {

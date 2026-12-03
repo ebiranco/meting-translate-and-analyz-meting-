@@ -137,7 +137,11 @@ npm run tauri:dev                        # desktop shell (needs Rust)
 
 ## 10. Current phase
 
-**Phase 1 complete: repository foundation.** Adapter interfaces and health checks exist; there
-are no concrete implementations. Phase 2 wires audio capture and faster-whisper, Phase 3 adds
-translation/TTS and the live pipeline, Phase 4 adds persistence, meeting reports and packaging.
-See `docs/ROADMAP.md`.
+**Phase 4 complete: pipeline, reports and packaging.** Audio routing, Silero VAD + faster-whisper,
+streaming transcripts, local/cloud translation, hybrid Piper/cloud TTS, the teleprompter,
+bilingual reports, SQLite persistence and the Tauri sidecar are implemented. Tests run offline
+without model weights. Deferred work (barge-in/ducking, tray/auto-start, UI backup/delete and live
+diarization) is listed in `docs/ROADMAP.md`.
+
+When resuming work, run the `continue` command: it loads the latest checkpoint, starts OpenVorld
+when needed, re-runs the gap analysis and only implements what is still missing.

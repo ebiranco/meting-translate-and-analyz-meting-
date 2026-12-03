@@ -15,6 +15,7 @@ import {
   type SessionDetail,
   type SessionView,
   type SettingsView,
+  type SpeechSynthesisRequest,
   type TranscriptPair,
 } from "@app/shared";
 
@@ -154,4 +155,23 @@ export function fetchReport(id: string, signal?: AbortSignal): Promise<ReportVie
 
 export function exportSession(id: string): Promise<ExportResponse> {
   return fetchJson<ExportResponse>(`${API_PATHS.sessions}/${id}/export`);
+}
+
+/** Fetch raw PCM16 speech plus the sample rate the engine actually used. */
+export async function synthesizeSpeech(
+  body: SpeechSynthesisRequest,
+  signal?: AbortSignal,
+): Promise<{ pcm: ArrayBuffer; sampleRate: number }> {
+  const response = await fetch(`${API_BASE_URL}${API_PATHS.ttsSpeak}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "audio/L16" },
+    body: JSON.stringify(body),
+    signal,
+  });
+  if (!response.ok) {
+    throw new Error(`Speech request failed: ${response.status} ${response.statusText}`);
+  }
+  const pcm = await response.arrayBuffer();
+  const sampleRate = Number(response.headers.get("X-Sample-Rate") ?? body.sampleRate ?? 22050);
+  return { pcm, sampleRate: Number.isFinite(sampleRate) ? sampleRate : 22050 };
 }

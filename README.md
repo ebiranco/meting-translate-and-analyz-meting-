@@ -246,10 +246,11 @@ Key environment variables:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `VOXLINK_STT_MODEL` | `small` | faster-whisper model (`tiny`/`base`/`small`/`medium`) |
-| `VOXLINK_STT_CPU_THREADS` | `4` | STT thread budget |
+| `VOXLINK_WHISPER_MODEL` | `small` | faster-whisper model (`tiny`/`base`/`small`/`medium`) |
+| `VOXLINK_WHISPER_CPU_THREADS` | `4` | STT thread budget |
+| `VOXLINK_CPU_THREADS` | `4` | global CPU budget shared by adapters |
 | `VOXLINK_TTS_MODE` | `local` | `local` (Piper) or `cloud-clone` |
-| `VOXLINK_TTS_CPU_THREADS` | `2` | Piper thread budget |
+| `VOXLINK_PIPER_VOICE` | `en_US-amy-low` | local voice id |
 | `VOXLINK_PRELOAD_MODELS` | `false` | Load heavy models at startup |
 | `VOXLINK_MODELS_DIR` | `apps/server/models` | Model weights root |
 | `VOXLINK_DATABASE_URL` | `sqlite:///./voxlink.db` | SQLite location |
