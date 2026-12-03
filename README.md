@@ -1,47 +1,219 @@
-# VoxLink
-
-Real-time speech-to-speech translation and meeting assistant, built for personal use on
-**Windows 10** — targeting an iMac 2011 with **CPU-only inference**.
-
-> **Status: Phase 4 of 4 — complete.**
-> Live audio capture, streaming transcription, translation, speech output, teleprompter,
-> bilingual reports and desktop packaging are implemented. Heavy models load lazily and every
-> engine degrades gracefully when its weights or credentials are missing.
+<div align="center">
+  <pre>
+                ##############
+           ######     ##     ######
+        #### ##       ##       ## ####
+      ###   ##        ##        ##   ###
+    ###    ##         ##         ##    ###
+   ########################################
+  ##      ##          ##          ##      ##
+ ###     ##           ##           ##     ###
+ ##      ##           ##           ##      ##
+ ##      ##           ##           ##      ##
+ ##      ##           ##           ##      ##
+ ##      ##           ##           ##      ##
+ ###     ##           ##           ##     ###
+  ##      ##          ##          ##      ##
+   ########################################
+    ###    ##         ##         ##    ###
+      ###   ##        ##        ##   ###
+        #### ##       ##       ## ####
+           ######     ##     ######
+                ##############
+  </pre>
+  <h3><b>EBIRANCO</b></h3>
+</div>
 
 ---
 
-## What this project does
+<h1 align="center">VoxLink</h1>
 
-- Capture microphone and system audio (loopback) during calls and meetings.
-- Transcribe speech locally with **faster-whisper** (CTranslate2, int8, CPU).
-- Translate each utterance into the target language.
-- Speak the translation with **Piper** locally, or optionally with a cloud voice-cloning API.
-- Keep a transcript, then generate meeting notes, decisions and action items.
-- Show everything in a Tauri 2 desktop app backed by a local FastAPI service.
-- Follow a script in the teleprompter with fuzzy matching and time-budget warnings.
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black&style=flat-square">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white&style=flat-square">
+  <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white&style=flat-square">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white&style=flat-square">
+  <img alt="Windows" src="https://img.shields.io/badge/Windows-10-0078D6?logo=windows&logoColor=white&style=flat-square">
+  <img alt="CPU only" src="https://img.shields.io/badge/inference-CPU--only-lightgrey?style=flat-square">
+  <img alt="Status" src="https://img.shields.io/badge/status-phase%204%20complete-brightgreen?style=flat-square">
+</p>
 
-Everything local runs on CPU. Cloud is opt-in, never required for core functionality.
+<p align="center"><i>Real-time speech ⇄ translation ⇄ voice — local-first, CPU-only, private by default.</i></p>
 
-## Architecture
+> **Status:** Phase 4 of 4 complete. Microphone and system capture, streaming transcription,
+> translation, synthesized speech, the teleprompter, bilingual reports and the packaged desktop
+> app are all implemented. Heavy models load lazily, and every engine degrades gracefully when its
+> weights or credentials are missing.
+
+---
+
+## 🎯 Elevator Pitch
+
+**VoxLink turns any meeting into a bilingual conversation.** It listens to your microphone and
+your meeting audio at the same time, transcribes speech locally with faster-whisper, translates
+each sentence in real time, and speaks the result in a natural voice — Piper by default, or an
+opt-in cloned cloud voice. Everything that can run on your machine does: only the optional voice
+cloning path ever sends text off-device. Built for an iMac 2011 running Windows 10 with **no GPU**,
+it is tuned for short windows, `int8` inference and a strict CPU budget rather than raw throughput.
+
+---
+
+## ✨ Key Features
+
+| | Feature | What you get |
+|---|---|---|
+| 🌍 | **Real-time bidirectional translation with subtitles** | Live partial and final transcripts for mic + system audio, translated line by line and rendered as an always-readable caption stream. |
+| 🎙️ | **Voice cloning & text-to-speech** | Piper runs fully offline on CPU; cloud voice cloning is an explicit, per-session opt-in that falls back to Piper if unavailable. |
+| 🧭 | **In-App Orchestrator chat & progress tracking** | A deterministic local agent that reports status, moves the build phase, records completion and persists preferences — no cloud model, no network. |
+| 📜 | **Teleprompter with fuzzy matching** | Speak from a script while VoxLink tracks your position with fuzzy matching, highlights the next line and warns when you are running out of time. |
+| 🧾 | **Bilingual post-meeting reports** | Transcripts, decisions and action items summarized into a readable report in both languages, stored in SQLite and exportable as Markdown. |
+| 🔊 | **Audio routing with VoiceMeeter / VB-Cable** | Device discovery, loopback capture, feedback-loop guards and a 48 kHz / Hands-Free check for AirPods and virtual cables. |
+
+Everything local works with **no network**. Cloud translation and cloud voice cloning are optional
+adapters, selected per session — never required, never silently enabled.
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Desktop shell** | [Tauri 2](https://tauri.app) (Rust) — a thin, replaceable wrapper around the web UI |
+| **Frontend** | [React 19](https://react.dev) · TypeScript (strict) · Vite 6 · Tailwind CSS 4 · shadcn/ui |
+| **Backend** | [FastAPI](https://fastapi.tiangolo.com) · Pydantic v2 · Uvicorn (loopback only, `127.0.0.1:8000`) |
+| **Speech-to-text** | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (CTranslate2, `int8`, CPU) with Silero VAD |
+| **Text-to-speech** | [Piper](https://github.com/rhasspy/piper) (local, streaming PCM16) · opt-in cloud cloning |
+| **Storage** | SQLite via SQLAlchemy 2 (sessions, segments, reports, progress, settings) |
+| **Audio I/O** | WASAPI through `sounddevice`, plus browser `getUserMedia` / `setSinkId` |
+
+---
+
+## 🚀 Quick Start (One-Click Run)
+
+> [!TIP]
+> On a fresh Windows 10 machine you only need **Python 3.11+** and **Node.js 20.19+** installed.
+> Everything else is handled for you.
+
+```powershell
+git clone https://github.com/ebiranco/meting-translate-and-analyz-meting-.git
+cd "meting-translate-and-analyz-meting-"
+npm start
+```
+
+`npm start` is a thin alias for `scripts/run-app.ps1`, which will:
+
+1. ✅ Verify Python and Node.js, with download links if either is missing.
+2. 🐍 Create `.venv` and install `apps/server/requirements.txt` on first run.
+3. 📦 Run `npm install` when `node_modules` is absent.
+4. 🖥️ Start the FastAPI backend in its own **“VoxLink API (uvicorn)”** window.
+5. ⚡ Start the Vite frontend in a **“VoxLink UI (Vite)”** window.
+6. 🌐 Open <http://127.0.0.1:5173> in your browser after 5 seconds.
+7. 🎉 Print a success banner with both URLs and stop instructions.
+
+Equivalent direct command:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/run-app.ps1
+```
+
+| Option | Effect |
+|---|---|
+| `-NoBrowser` | Start the services without launching a browser |
+| `-SkipInstall` | Start only; never create the venv or run `npm install` |
+
+**To stop VoxLink, close both PowerShell windows.** Closing only the browser tab leaves the
+servers running.
+
+> [!NOTE]
+> The first transcription downloads the Whisper model (several hundred MB) and can take a few
+> minutes. Later launches are fast. Model weights are never committed to the repository.
+
+---
+
+## ⚙️ Manual Setup (Crucial)
+
+> [!IMPORTANT]
+> **VoxLink’s audio routing cannot be fully automated.** VoiceMeeter, VB-Audio Cable and the
+> AirPods Bluetooth profile require Administrator installers, a reboot and GUI-only settings that
+> scripts and AI agents cannot drive. Follow the step-by-step guide:
+>
+> ### 👉 **[docs/MANUAL-SETUP.md](docs/MANUAL-SETUP.md)**
+
+The short version:
+
+| Step | Action |
+|---|---|
+| **1. Install drivers** | Install [VoiceMeeter Banana](https://vb-audio.com/Voicemeeter/banana.htm) and [VB-Audio Virtual Cable](https://vb-audio.com/Cable/) **as Administrator**, then reboot. |
+| **2. Disable HFP** | In **Control Panel → Devices and Printers → AirPods → Properties → Services**, uncheck *Handsfree Telephony*; disable the Hands-Free endpoint in **Device Manager** if it persists. This keeps AirPods on A2DP instead of telephone-quality audio. |
+| **3. Lock 48 kHz** | Set every Windows playback/recording endpoint to `16 bit, 48000 Hz`, then set VoiceMeeter’s **Preferred Main SampleRate** to `48000` and restart its audio engine. |
+| **4. Route in VoiceMeeter** | Set **A1 = WDM** output (your headphones/AirPods), hardware input = your microphone, and use strips 4/5 (VAIO/AUX) for meeting audio and translated speech. Enable **B1** only when a meeting app needs the translation as its microphone. |
+| **5. Select devices in VoxLink** | **Settings → Devices**: Input = your microphone, Output = `VoiceMeeter Input`, Loopback = `CABLE Output` (configured in `apps/server/.env`). |
+
+Deeper detail — three routing plans, the `CABLE Input` vs `CABLE Output` naming trap, feedback
+loops and a full troubleshooting table — lives in
+**[docs/audio-setup.md](docs/audio-setup.md)**.
+
+---
+
+## 📖 Usage
+
+### 🩺 Diagnostics — test everything before a call
+
+Open the **Diagnostics** view. Nothing here creates a meeting session, a transcript or a database
+row, so it is safe to run while Teams/Zoom is already open.
+
+- **Microphone test** — records 3 seconds and plays it back through the selected output.
+- **STT test** — records a phrase, sends the PCM16 buffer to the active speech-to-text adapter and
+  shows the recognized text with latency.
+- **TTS test** — type a sentence, synthesize it and hear it through the chosen device.
+- **Check VoiceMeeter status** — cross-checks browser labels and the backend WASAPI inventory,
+  then reports the driver, the 48 kHz lock and any active Hands-Free endpoint.
+
+### 📜 Teleprompter — stay on script
+
+Switch to **Teleprompter**, paste or load your script, and start speaking. VoxLink follows along
+with fuzzy matching, highlights the current line, dims what you have already said and shows a time
+budget so you know when to speed up or trim.
+
+### 🧭 In-App Orchestrator — chat with the project
+
+Click the ✨ sparkle button in the header. The orchestrator is a **local, deterministic agent**
+served by `POST /api/v1/orchestrator/chat`. Ask for status, move the phase, mark work complete or
+change the TTS mode and voice — changes are persisted in SQLite and survive a restart. It never
+contacts a cloud model. A cloud-backed orchestrator can replace the service later without changing
+the UI or the route.
+
+### 🎧 Live — the main workflow
+
+Open **Live**, press start and speak. Partial transcripts appear immediately, finals are
+translated and spoken, and the two-pane layout keeps the caption stream readable while the
+settings pane collapses on narrow screens. When the meeting ends, generate the bilingual report
+from the **Report** view.
+
+---
+
+## 🏗️ Architecture
 
 ```
 ┌───────────────────────────── Tauri 2 shell (Rust) ─────────────────────────────┐
 │                                                                                │
-│   apps/web — React 19 + TypeScript + Vite + Tailwind + shadcn/ui               │
-│        │  HTTP (127.0.0.1:8000)                                                 │
+│   apps/web — React 19 + TypeScript + Vite + Tailwind + shadcn/ui                │
+│        │  HTTP / WebSocket (127.0.0.1:8000)                                     │
 │        ▼                                                                        │
 │   apps/server — FastAPI                                                         │
-│        ├── STTAdapter        → faster-whisper (local, CPU)                     │
-│        ├── TranslationAdapter→ local MT (cloud optional)                       │
-│        ├── TTSAdapter        → Piper (local) + cloud voice cloning (opt-in)    │
-│        └── AudioRouter       → WASAPI capture / loopback / virtual cable       │
+│        ├── STTAdapter         → faster-whisper (local, CPU)                     │
+│        ├── TranslationAdapter → local MT (cloud optional)                       │
+│        ├── TTSAdapter         → Piper (local) + cloud cloning (opt-in)          │
+│        └── AudioRouter        → WASAPI capture / loopback / virtual cable       │
 │                                                                                │
 └────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-The browser-only workflow (`npm run dev`) is fully supported; Tauri wraps the same build.
+The backend is the source of truth for domain models and processing; the UI never loads models.
+The browser-only workflow (`npm run dev`) is fully supported — Tauri wraps the same build and adds
+nothing but a native window and sidecar lifecycle.
 
-## Repository layout
+### Repository layout
 
 ```
 /
@@ -53,15 +225,13 @@ The browser-only workflow (`npm run dev`) is fully supported; Tauri wraps the sa
 ├── packages/
 │   └── shared/             # Shared types, constants, adapter interfaces
 ├── docs/                   # Architecture, adapters, audio setup, hardware, roadmap
-├── scripts/                # Setup, dev, check and icon scripts
+├── scripts/                # run-app, setup, dev, check, sidecar, icons
 ├── .opencode/              # Project skills for AI agents (dev-only)
-├── tools/                  # Local dev harnesses, gitignored (OpenVorld)
 ├── AGENTS.md               # Instructions for AI agents working in this repo
-├── opencode.json           # Providers, plugins, MCP servers, agent models
 └── README.md
 ```
 
-## Prerequisites
+### Prerequisites
 
 | Tool | Version | Notes |
 |---|---|---|
@@ -73,89 +243,33 @@ The browser-only workflow (`npm run dev`) is fully supported; Tauri wraps the sa
 
 No GPU, CUDA or Vulkan runtime is expected or used.
 
-## Quick start
+---
 
-The fastest path — one command that checks prerequisites, installs what is missing, starts both
-servers and opens the browser:
+## 🧰 Scripts
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/run-app.ps1
-# or: npm start
-```
-
-The VoiceMeeter / AirPods audio setup needs Administrator rights and GUI installers, so it stays
-manual: follow [docs/MANUAL-SETUP.md](docs/MANUAL-SETUP.md).
-
-Manual equivalent:
-
-```powershell
-# 1. JavaScript dependencies
-npm install
-
-# 2. Backend virtual environment
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r apps/server/requirements.txt
-
-# 3. Environment files
-Copy-Item apps/server/.env.example apps/server/.env
-
-# 4. Run the API
-python -m uvicorn app.main:app --app-dir apps/server --reload --port 8000
-
-# 5. In a second terminal: run the React UI
-npm run dev
-#    → http://127.0.0.1:5173
-```
-
-Or use the helper scripts:
-
-```powershell
-powershell -File scripts/setup.ps1     # install everything, create .env files
-powershell -File scripts/dev.ps1       # API + Vite together
-powershell -File scripts/dev.ps1 -Desktop   # API + Tauri dev window
-```
-
-Desktop build (requires Rust):
-
-```powershell
-npm run tauri:dev      # dev window pointed at Vite on 127.0.0.1:5173
-npm run sidecar        # freeze the FastAPI backend with PyInstaller
-npm run tauri:build    # MSI/NSIS installer in apps/desktop/src-tauri/target/release/bundle
-```
+| Command | Description |
+|---|---|
+| `npm start` | One-click launcher: checks, installs, runs API + UI, opens the browser |
+| `npm run dev` | Vite dev server for `apps/web` on port 5173 |
+| `npm run server` | FastAPI with reload on `127.0.0.1:8000` |
+| `npm run build` | Typecheck + production build of the React app |
+| `npm run typecheck` | TypeScript project references for web + shared |
+| `npm run check` | Typecheck, Ruff lint, backend tests and production build |
+| `npm run dev:desktop` | Tauri dev window (builds/runs the Rust shell) |
+| `npm run sidecar` | Freeze the FastAPI backend with PyInstaller |
+| `npm run tauri:build` | MSI/NSIS installer in `apps/desktop/src-tauri/target/release/bundle` |
 
 `npm run sidecar` writes `apps/desktop/src-tauri/binaries/voxlink-server-<target-triple>.exe`,
 which the Tauri shell starts automatically and stops on exit. Model weights are never embedded;
 point `VOXLINK_MODELS_DIR` at a folder next to the installed app. See
 [docs/PACKAGING.md](docs/PACKAGING.md).
 
-## Scripts
+---
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Vite dev server for `apps/web` |
-| `npm run dev:desktop` | Tauri dev window (builds/runs the Rust shell) |
-| `npm run build` | Typecheck + production build of the React app |
-| `npm run typecheck` | TypeScript project references for web + shared |
-| `npm run server` | FastAPI with reload on port 8000 |
-| `npm run sidecar` | Build the PyInstaller backend sidecar |
-| `npm run check` | Typecheck, lint, backend tests and production build |
-| `npm run tauri` | Pass-through to the Tauri CLI |
+## 🔌 API
 
-## Development tooling
-
-Project skills, multi-model plugins, MCP servers and the OpenVorld monitoring dashboard are
-**development-only**. They are never imported by the app and never bundled into the Tauri build.
-
-- Skills: `.opencode/skills/` (`dev-references`, `audio-routing`, `adapter-pattern`)
-- Plugins and MCP: `opencode.json`
-- OpenVorld: `tools/OpenVorld` (gitignored) — launch with
-  `powershell -File scripts/openvorld.ps1`
-
-See [docs/DEVELOPMENT-TOOLS.md](docs/DEVELOPMENT-TOOLS.md) for setup, credentials and isolation
-rules.
-
-## API
+The API is versioned under `/api/v1`, binds to `127.0.0.1` only and requires no authentication
+(single-user desktop app). Interactive docs live at <http://127.0.0.1:8000/docs>.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -171,109 +285,114 @@ rules.
 | `POST` | `/api/v1/translation/batch` | Translate a batch in order |
 | `GET` | `/api/v1/tts/voices` | Available Piper/cloud voices |
 | `POST` | `/api/v1/tts/speak` | Streaming PCM16 speech |
-| `GET`/`PUT` | `/api/v1/settings` | Effective runtime settings; live TTS hot-reload |
-| `GET`/`POST` | `/api/v1/sessions` | List and create meeting sessions |
+| `GET` / `PUT` | `/api/v1/settings` | Effective runtime settings; live TTS hot-reload |
+| `GET` / `POST` | `/api/v1/sessions` | List and create meeting sessions |
 | `GET` | `/api/v1/sessions/{id}` | Session with bilingual pairs and report |
 | `POST` | `/api/v1/sessions/{id}/end` | Close a recording session |
 | `POST` | `/api/v1/sessions/{id}/segments` | Append a typed utterance |
-| `GET`/`POST` | `/api/v1/sessions/{id}/report` | Read or generate the bilingual report |
+| `GET` / `POST` | `/api/v1/sessions/{id}/report` | Read or generate the bilingual report |
 | `GET` | `/api/v1/sessions/{id}/export` | Markdown export |
-| `GET` | `/api/v1/progress` | Current build phase, percentage and summary |
-| `PUT` | `/api/v1/progress` | Partial update; appends an audit entry |
+| `GET` / `PUT` | `/api/v1/progress` | Build phase, percentage and audit trail |
 | `GET` | `/api/v1/progress/reports` | Recent progress reports, newest first |
 | `POST` | `/api/v1/orchestrator/chat` | Local orchestrator chat (reads/writes progress) |
-| `GET` | `/docs` | OpenAPI UI |
-| `GET` | `/openapi.json` | OpenAPI schema |
 
-Adapters register at startup; missing engines or model weights mark that adapter unavailable but
-never prevent the API from serving.
+Adapters register at startup. A missing engine, model weight or cloud credential marks that
+adapter unavailable — it never prevents the API from serving.
 
-## In-App Orchestrator
+---
 
-The UI exposes an orchestrator panel (sparkle button in the header). It talks to
-`POST /api/v1/orchestrator/chat`, which is served by a **local, deterministic agent** — no cloud
-model, no network. It can report status, move the phase, set completion, and persist the TTS mode
-or voice in SQLite so the choice survives a restart. A cloud-backed orchestrator can replace the
-service later without changing the UI or the route.
+## ⚡ Performance & CPU Budget
 
-Progress lives in the `progress` table; see
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#in-app-orchestrator) for the full flow.
+The target machine is an **iMac 2011 with no usable GPU** under Windows 10. Every design choice
+follows from that:
 
-## Development agents
+- faster-whisper `tiny` / `small` / `medium` with `int8` — never `float16` assumptions.
+- Short audio windows and partial hypotheses; first-audio latency matters more than throughput.
+- 4 threads for STT and 1–2 for TTS by default, configurable through `VOXLINK_*` settings.
+- Streaming chunks instead of large batch jobs; no always-on model loading without a flag.
+- 16 kHz mono PCM16 capture in the pipeline; the 48 kHz requirement applies to Windows and
+  VoiceMeeter, not to the model input.
 
-`opencode.json` defines the specialized subagent team with per-agent model routing:
+See [docs/HARDWARE.md](docs/HARDWARE.md) for measured budgets.
 
-| Agent | Model | Focus |
-|---|---|---|
-| `architect` | `deepseek/deepseek-v4-pro` | Cross-cutting design and trade-offs |
-| `audio-engineer` | `deepseek/deepseek-v4.1-flash` | WASAPI, VoiceMeeter/VB-Cable, latency |
-| `stt-engineer` | `deepseek/deepseek-v4.1-flash` | faster-whisper, VAD, streaming partials |
-| `translation-engineer` | `deepseek/deepseek-v4.1-flash` | Local MT adapter, context, batching |
-| `tts-engineer` | `deepseek/deepseek-v4.1-flash` | Piper streaming, cloud clone, fallback |
-| `backend-engineer` | `deepseek/deepseek-v4.1-flash` | FastAPI, registry, SQLAlchemy, config |
-| `frontend-engineer` | `deepseek/deepseek-v4.1-flash` | React 19, shadcn/ui, layout, teleprompter |
-| `qa-reviewer` | `deepseek/deepseek-v4-pro` | Tests, CPU budget, adapter boundaries |
-| `database-engineer` | `opencode/nemotron-3.5-lightning-free` | SQLite schemas and persistence |
-| `summarizer` | `opencode/nemotron-3.5-lightning-free` | Bilingual reports, action items |
+---
 
-`explore` stays on the cheap Nemotron model for read-only lookups.
-
-## The adapter pattern
-
-Each capability is an abstract class with a common lifecycle
-(`descriptor → load → use → unload`):
-
-- `STTAdapter` — batch `transcribe()` and streaming `stream()`
-- `TranslationAdapter` — `translate()` and `translate_batch()`
-- `TTSAdapter` — streaming `synthesize()` and `list_voices()`
-- `AudioRouter` — device discovery, routing and a frame `pump()`
-
-The API and UI depend on these contracts only. Swapping faster-whisper for another engine, or
-Piper for a cloud voice, is a registry change — not a rewrite. See
-[docs/ADAPTERS.md](docs/ADAPTERS.md).
-
-## Hybrid TTS strategy
-
-1. **Default — local Piper.** Fully offline, predictable latency, low CPU footprint.
-2. **Opt-in — cloud cloning.** Only when the user selects a cloned voice; audio text leaves the
-   machine only for synthesis. Credentials live in `apps/server/.env`.
-
-The same `TTSAdapter` interface backs both, selected by `VOXLINK_TTS_MODE`.
-
-## CPU-only constraint
-
-The target hardware is a 2011 iMac with no usable GPU acceleration under Windows 10. Model
-choices, thread counts and compute types are tuned for that reality:
-
-- faster-whisper `tiny` / `small` / `medium` with `int8`
-- short audio windows and partial hypotheses
-- no model larger than what 4 CPU threads can sustain
-
-See [docs/HARDWARE.md](docs/HARDWARE.md) for budgets, [docs/audio-setup.md](docs/audio-setup.md)
-for AirPods/VoiceMeeter routing and [docs/ROADMAP.md](docs/ROADMAP.md) for the phase plan.
-
-## Configuration
+## 🔧 Configuration
 
 Runtime settings live in `apps/server/app/core/config.py` (`pydantic-settings`, `VOXLINK_`
-prefix). User preferences for TTS mode and voice are stored in SQLite (`setting_overrides`) and
-pushed into the live adapter without a restart — from the settings pane or from the orchestrator.
-
-Key environment variables:
+prefix) and can be supplied through `apps/server/.env`. User preferences for TTS mode and voice
+are stored in SQLite (`setting_overrides`) and hot-reloaded into the live adapter without a
+restart — from the Settings pane or the orchestrator.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `VOXLINK_WHISPER_MODEL` | `small` | faster-whisper model (`tiny`/`base`/`small`/`medium`) |
+| `VOXLINK_WHISPER_MODEL` | `small` | faster-whisper model (`tiny` / `base` / `small` / `medium`) |
 | `VOXLINK_WHISPER_CPU_THREADS` | `4` | STT thread budget |
 | `VOXLINK_CPU_THREADS` | `4` | global CPU budget shared by adapters |
 | `VOXLINK_TTS_MODE` | `local` | `local` (Piper) or `cloud-clone` |
 | `VOXLINK_PIPER_VOICE` | `en_US-amy-low` | local voice id |
+| `VOXLINK_AUDIO_INPUT_DEVICE` | — | microphone name for backend capture |
+| `VOXLINK_AUDIO_LOOPBACK_DEVICE` | — | system-audio capture endpoint (e.g. `CABLE Output`) |
 | `VOXLINK_PRELOAD_MODELS` | `false` | Load heavy models at startup |
 | `VOXLINK_MODELS_DIR` | `apps/server/models` | Model weights root |
-| `VOXLINK_DATABASE_URL` | `sqlite:///./voxlink.db` | SQLite location |
+| `VOXLINK_DATABASE_URL` | `sqlite:///./voxlink.db` | SQLite location, resolved under `apps/server/data` |
 
-`opencode.json` defines the development agent team (architect, audio/STT/translation/TTS
-engineers, backend, frontend, database, summarizer, QA) with per-agent model routing.
+Cloud credentials are read from the environment only, are never logged, and a missing credential
+disables just that adapter.
 
-## License
+---
 
-Personal project. Not published for redistribution.
+## 📚 Documentation
+
+| Document | Contents |
+|---|---|
+| [MANUAL-SETUP.md](docs/MANUAL-SETUP.md) | **Start here.** One-click run, VoiceMeeter/VB-Cable install, AirPods HFP fix, routing, verification |
+| [audio-setup.md](docs/audio-setup.md) | 48 kHz locking, routing scenarios, feedback prevention, troubleshooting |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Signal flow, layers, API contracts, diagnostics, storage |
+| [ADAPTERS.md](docs/ADAPTERS.md) | `STTAdapter` / `TranslationAdapter` / `TTSAdapter` / `AudioRouter` contracts |
+| [HARDWARE.md](docs/HARDWARE.md) | CPU and memory budgets, model sizing |
+| [PACKAGING.md](docs/PACKAGING.md) | Sidecar build and Tauri MSI/NSIS packaging |
+| [ROADMAP.md](docs/ROADMAP.md) | Phase plan and deferred work |
+| [DEVELOPMENT-TOOLS.md](docs/DEVELOPMENT-TOOLS.md) | Project skills, MCP servers, OpenVorld (dev-only) |
+
+---
+
+## 🤝 Contributing
+
+This is a personal, single-user project, but the conventions are strict and the codebase is easy
+to work in:
+
+1. **Read [`AGENTS.md`](AGENTS.md)** — it defines the architecture rules, CPU budget and the
+   non-negotiable adapter pattern.
+2. **Keep the adapter boundary.** Routes, services and UI depend only on the abstract interfaces
+   in `apps/server/app/adapters/`; concrete engines are registered in `AdapterRegistry` during the
+   FastAPI lifespan.
+3. **Run the gate before opening a pull request:**
+
+   ```powershell
+   npm run check
+   ```
+
+   This runs TypeScript, Ruff, the backend test suite and a production build. Tests must pass
+   offline — no model weights, no network, no real audio devices.
+4. **Update the docs.** A change to architecture, a script, a port or a configuration key must be
+   reflected in `README.md` and the relevant `docs/` file.
+5. **Keep it local-first.** No telemetry, analytics or crash reporting; no new cloud egress
+   without an explicit, documented opt-in.
+
+Bug reports are welcome. Include the `VoxLink API` window output and the result of
+`GET /api/v1/health`.
+
+---
+
+## 📄 License
+
+VoxLink is a **personal-use project**, not published for redistribution. No open-source license
+is declared yet, so all rights are reserved by the author. If you intend to redistribute or accept
+external contributions, add a `LICENSE` file (for example MIT or Apache-2.0) before publishing.
+
+---
+
+<p align="center">
+  <sub>Built with ❤️ by <b>EBIRANCO</b> — local-first, CPU-only, and yours.</sub>
+</p>
