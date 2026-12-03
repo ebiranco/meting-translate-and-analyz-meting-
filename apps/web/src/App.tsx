@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { AppShell, type AppView } from "@/components/layout/AppShell";
+import { DiagnosticsPanel } from "@/features/diagnostics/DiagnosticsPanel";
 import { OrchestratorPanel } from "@/features/orchestrator/OrchestratorPanel";
 import { ReportPanel } from "@/features/reports/ReportPanel";
 import { SettingsPane } from "@/features/settings/SettingsPane";
@@ -22,6 +23,9 @@ function Workspace({
   }
   if (view === "report") {
     return <ReportPanel />;
+  }
+  if (view === "diagnostics") {
+    return <DiagnosticsPanel />;
   }
   return <TranslationPane onOpenReport={onOpenReport} />;
 }

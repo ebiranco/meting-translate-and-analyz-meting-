@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { synthesizeSpeech } from "@/lib/api";
+import { playPcm16, type PlaybackHandle } from "@/lib/audio-playback";
 
 interface SpeechState {
   /** Synthesize and play one line. Safe to call again: the previous line stops. */
@@ -11,37 +12,27 @@ interface SpeechState {
 }
 
 /**
- * Play streaming PCM16 from `/api/v1/tts/speak` through the Web Audio API.
+ * Play PCM16 from `/api/v1/tts/speak` through the selected output device.
  *
  * The backend streams raw little-endian 16-bit samples; the response headers
- * carry the sample rate. Synthesis happens before playback starts, so the UI
- * stays responsive and the adapter's own streaming still bounds memory.
+ * carry the sample rate. Playback uses an `<audio>` element so `setSinkId()`
+ * can target AirPods or a VoiceMeeter strip instead of the OS default sink.
  */
-export function useSpeech(): SpeechState {
+export function useSpeech(deviceId?: string | null, volume = 1): SpeechState {
   const [speaking, setSpeaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const contextRef = useRef<AudioContext | null>(null);
-  const sourceRef = useRef<AudioBufferSourceNode | null>(null);
+  const playbackRef = useRef<PlaybackHandle | null>(null);
 
   const stop = useCallback(() => {
-    const source = sourceRef.current;
-    sourceRef.current = null;
-    if (source) {
-      try {
-        source.stop();
-      } catch {
-        /* already stopped */
-      }
-    }
+    playbackRef.current?.stop();
+    playbackRef.current = null;
     setSpeaking(false);
   }, []);
 
   useEffect(() => {
     return () => {
-      sourceRef.current?.stop();
-      sourceRef.current = null;
-      void contextRef.current?.close().catch(() => undefined);
-      contextRef.current = null;
+      playbackRef.current?.stop();
+      playbackRef.current = null;
     };
   }, []);
 
@@ -56,35 +47,26 @@ export function useSpeech(): SpeechState {
         const samples = new Int16Array(pcm);
         if (samples.length === 0) throw new Error("The voice engine returned no audio.");
 
-        const context = contextRef.current ?? new AudioContext();
-        contextRef.current = context;
-        if (context.state === "suspended") await context.resume();
-
-        const buffer = context.createBuffer(1, samples.length, sampleRate);
-        const channel = buffer.getChannelData(0);
-        for (let index = 0; index < samples.length; index += 1) {
-          channel[index] = (samples[index] ?? 0) / 32768;
-        }
-
-        const source = context.createBufferSource();
-        source.buffer = buffer;
-        source.connect(context.destination);
-        source.onended = () => {
-          if (sourceRef.current === source) {
-            sourceRef.current = null;
+        const playback = await playPcm16(samples, sampleRate, {
+          deviceId,
+          volume,
+          onEnded: () => {
+            playbackRef.current = null;
             setSpeaking(false);
-          }
-        };
-        sourceRef.current = source;
+          },
+        });
+        playbackRef.current = playback;
         setSpeaking(true);
-        source.start();
+        if (!playback.deviceApplied) {
+          setError("The selected output device could not be used; playing on the default device.");
+        }
       } catch (caught) {
-        sourceRef.current = null;
+        playbackRef.current = null;
         setSpeaking(false);
         setError(caught instanceof Error ? caught.message : "Could not play the translation.");
       }
     },
-    [stop],
+    [deviceId, stop, volume],
   );
 
   return { speak, stop, speaking, error };

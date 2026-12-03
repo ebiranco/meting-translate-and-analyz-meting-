@@ -35,6 +35,8 @@ from app.domain.models import (
     DeviceInfo,
     DeviceKind,
     ProviderLocation,
+    VoiceMeeterDevice,
+    VoiceMeeterStatus,
 )
 
 WASAPI_DESCRIPTOR = AdapterDescriptor(
@@ -46,6 +48,12 @@ WASAPI_DESCRIPTOR = AdapterDescriptor(
 
 #: Substrings (case-insensitive) that identify a loopback capture endpoint.
 LOOPBACK_MARKERS = ("stereo mix", "cable output", "loopback", "what u hear")
+
+#: Substrings (case-insensitive) that identify a VoiceMeeter / VB-Audio endpoint.
+VOICEMEETER_MARKERS = ("voicemeeter", "vb-audio", "vb audio")
+
+#: Substrings that identify a Bluetooth Hands-Free (HFP) endpoint.
+HANDS_FREE_MARKERS = ("hands-free", "hands free", "bthhfenum", "hfp")
 
 #: Injectable device source: returns one mapping per endpoint.
 DeviceProvider = Callable[[], list[Mapping[str, Any]]]
@@ -63,8 +71,62 @@ def _as_int(value: Any, default: int, *, minimum: int, maximum: int) -> int:
     return min(max(number, minimum), maximum)
 
 
+def _clean_name(name: str) -> str:
+    """Collapse CR/LF and repeated whitespace from Windows endpoint names."""
+    return " ".join(str(name).replace("\r", " ").replace("\n", " ").split())
+
+
 def _normalise_name(name: str) -> str:
-    return " ".join(name.casefold().split())
+    return _clean_name(name).casefold()
+
+
+def _same_device_name(left: str, right: str) -> bool:
+    """Match duplicate host-API entries, including MME's truncated names."""
+    if left == right:
+        return True
+    shorter, longer = sorted((left, right), key=len)
+    return len(shorter) >= 16 and longer.startswith(shorter)
+
+
+def _dedupe_devices(devices: list[DeviceInfo]) -> list[DeviceInfo]:
+    """Collapse one physical endpoint exposed through MME/DirectSound/WASAPI.
+
+    Preference order: OS default, 48 kHz (the pipeline's target), then the
+    endpoint with more channels. This keeps the picker and the VoiceMeeter
+    status readable on machines that enumerate every host API.
+    """
+    unique: list[DeviceInfo] = []
+    for device in devices:
+        key = _normalise_name(device.name)
+        match_index = next(
+            (
+                index
+                for index, existing in enumerate(unique)
+                if _same_device_name(_normalise_name(existing.name), key)
+            ),
+            None,
+        )
+        if match_index is None:
+            unique.append(device)
+            continue
+
+        match = unique[match_index]
+        prefer_new_rate = device.sample_rate == 48_000 and match.sample_rate != 48_000
+        unique[match_index] = match.model_copy(
+            update={
+                "id": device.id if prefer_new_rate else match.id,
+                "name": device.name if len(device.name) > len(match.name) else match.name,
+                "channels": max(match.channels, device.channels),
+                "sample_rate": (
+                    48_000
+                    if (prefer_new_rate or match.sample_rate == 48_000)
+                    else device.sample_rate
+                ),
+                "is_default": match.is_default or device.is_default,
+                "is_loopback": match.is_loopback or device.is_loopback,
+            }
+        )
+    return unique
 
 
 def _hardware_signature(name: str) -> str:
@@ -172,7 +234,7 @@ class WasapiAudioRouter(AudioRouter):
         loopback: list[DeviceInfo] = []
 
         for entry in raw:
-            name = str(entry.get("name") or "").strip()
+            name = _clean_name(entry.get("name") or "")
             if not name:
                 continue
             is_loopback = bool(entry.get("is_loopback")) or _looks_like_loopback(name)
@@ -201,11 +263,83 @@ class WasapiAudioRouter(AudioRouter):
                 outputs.append(device)
 
         return AudioDevicesResponse(
-            inputs=inputs,
-            outputs=outputs,
-            loopback=loopback,
+            inputs=_dedupe_devices(inputs),
+            outputs=_dedupe_devices(outputs),
+            loopback=_dedupe_devices(loopback),
             available=self.available,
             detail=self.detail,
+        )
+
+    async def voicemeeter_status(self) -> VoiceMeeterStatus:
+        """Report whether VoiceMeeter / VB-Audio endpoints are present.
+
+        The endpoint metadata is enough to confirm detection and the endpoint
+        sample rate. It cannot tell whether the Windows Hands-Free profile is
+        disabled, so that field remains ``None`` and the guide is authoritative.
+        """
+        response = await self.devices()
+        endpoints = [*response.inputs, *response.outputs, *response.loopback]
+        matches = [
+            device
+            for device in endpoints
+            if any(marker in device.name.casefold() for marker in VOICEMEETER_MARKERS)
+        ]
+        hands_free = sorted(
+            {
+                device.name
+                for device in endpoints
+                if any(marker in device.name.casefold() for marker in HANDS_FREE_MARKERS)
+            }
+        )
+
+        if not matches:
+            detail = response.detail or (
+                "VoiceMeeter / VB-Audio virtual endpoints were not detected. "
+                "Install VoiceMeeter Banana and reboot, then check again."
+            )
+            return VoiceMeeterStatus(
+                detected=False,
+                detail=detail,
+                hands_free_disabled=False if hands_free else None,
+                hands_free_devices=hands_free,
+            )
+
+        joined = " ".join(device.name.casefold() for device in matches)
+        if "banana" in joined:
+            driver = "Voicemeeter Banana"
+        elif "potato" in joined:
+            driver = "Voicemeeter Potato"
+        elif "voicemeeter" in joined:
+            driver = "Voicemeeter"
+        else:
+            driver = "VB-Audio Virtual Cable"
+
+        rates = [device.sample_rate for device in matches if device.sample_rate > 0]
+        sample_rate = 48_000 if 48_000 in rates else (max(rates) if rates else None)
+        locked = bool(rates) and all(rate == 48_000 for rate in rates)
+
+        return VoiceMeeterStatus(
+            detected=True,
+            driver=driver,
+            devices=[
+                VoiceMeeterDevice(
+                    name=device.name,
+                    kind=device.kind,
+                    sample_rate=device.sample_rate,
+                    is_loopback=device.is_loopback,
+                )
+                for device in matches
+            ],
+            sample_rate=sample_rate,
+            sample_rate_locked=locked,
+            target_sample_rate=48_000,
+            hands_free_disabled=False if hands_free else None,
+            hands_free_devices=hands_free,
+            detail=(
+                f"Detected {len(matches)} virtual endpoint(s) at "
+                f"{'48 kHz' if locked else 'mixed sample rates'}. "
+                "Keep every VoiceMeeter endpoint at 48 kHz for AirPods."
+            ),
         )
 
     # --- routing -----------------------------------------------------------

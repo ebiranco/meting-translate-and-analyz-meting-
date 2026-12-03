@@ -54,6 +54,23 @@ def test_audio_devices_contract(client: TestClient) -> None:
     assert isinstance(body["inputs"], list)
 
 
+def test_voicemeeter_status_contract(client: TestClient) -> None:
+    body = client.get("/api/v1/audio/voicemeeter").json()
+    assert set(body) >= {
+        "detected",
+        "driver",
+        "devices",
+        "sampleRate",
+        "sampleRateLocked",
+        "targetSampleRate",
+        "handsFreeDisabled",
+        "handsFreeDevices",
+        "detail",
+    }
+    assert body["targetSampleRate"] == 48_000
+    assert isinstance(body["devices"], list)
+
+
 def test_session_bilingual_lifecycle(client: TestClient) -> None:
     created = client.post(
         "/api/v1/sessions",

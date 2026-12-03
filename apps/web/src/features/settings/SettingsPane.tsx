@@ -23,6 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AudioDevicesPanel } from "@/features/audio/AudioDevicesPanel";
 import { DevicePicker } from "@/features/audio/DevicePicker";
 import type { HealthState } from "@/hooks/use-health";
 import { useLiveSession } from "@/hooks/use-live-session";
@@ -77,8 +78,15 @@ function SettingRow({
 }
 
 export function SettingsPane({ health }: { health: HealthState }) {
-  const { devices, devicesLoading, inputDeviceId, setInputDeviceId, refreshDevices, recording } =
-    useLiveSession();
+  const {
+    devices,
+    devicesLoading,
+    inputs,
+    inputDeviceId,
+    setInputDeviceId,
+    refreshDevices,
+    recording,
+  } = useLiveSession();
   const [microphone, setMicrophone] = useState(true);
   const [systemAudio, setSystemAudio] = useState(true);
   const [autoSummarize, setAutoSummarize] = useState(false);
@@ -162,6 +170,7 @@ export function SettingsPane({ health }: { health: HealthState }) {
         <Tabs defaultValue="audio">
           <TabsList className="w-full">
             <TabsTrigger value="audio">Audio</TabsTrigger>
+            <TabsTrigger value="devices">Devices</TabsTrigger>
             <TabsTrigger value="models">Models</TabsTrigger>
             <TabsTrigger value="voice">Voice</TabsTrigger>
           </TabsList>
@@ -190,20 +199,21 @@ export function SettingsPane({ health }: { health: HealthState }) {
               }
             />
             <DevicePicker
-              label="Input device"
-              devices={devices?.inputs ?? []}
+              label="Quick input picker"
+              devices={inputs}
               value={inputDeviceId}
               onChange={setInputDeviceId}
               disabled={recording}
               hint={
                 devicesLoading
                   ? "Enumerating devices…"
-                  : (devices?.detail ?? `${devices?.inputs.length ?? 0} input devices available`)
+                  : `${inputs.length} browser input(s) · ${devices?.loopback.length ?? 0} loopback endpoint(s)`
               }
             />
             <div className="flex items-center justify-between gap-2">
               <p className="text-muted-foreground text-[11px]">
                 Loopback capture uses the WASAPI router; the browser mic feeds the live stream.
+                Output routing and mix levels live in the Devices tab.
               </p>
               <button
                 type="button"
@@ -214,6 +224,10 @@ export function SettingsPane({ health }: { health: HealthState }) {
                 Refresh
               </button>
             </div>
+          </TabsContent>
+
+          <TabsContent value="devices" className="space-y-4 pt-1">
+            <AudioDevicesPanel />
           </TabsContent>
 
           <TabsContent value="models" className="space-y-4 pt-1">

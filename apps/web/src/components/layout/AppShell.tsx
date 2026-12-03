@@ -7,6 +7,7 @@ import {
   ScrollText,
   Settings2,
   Sparkles,
+  Stethoscope,
   Sun,
 } from "lucide-react";
 import type * as React from "react";
@@ -18,12 +19,13 @@ import type { HealthState } from "@/hooks/use-health";
 import type { Theme } from "@/hooks/use-theme";
 import { cn } from "@/lib/utils";
 
-export type AppView = "live" | "teleprompter" | "report";
+export type AppView = "live" | "teleprompter" | "report" | "diagnostics";
 
 const VIEWS: Array<{ key: AppView; label: string; icon: typeof Captions }> = [
   { key: "live", label: "Live", icon: Captions },
   { key: "teleprompter", label: "Teleprompter", icon: ScrollText },
   { key: "report", label: "Report", icon: FileText },
+  { key: "diagnostics", label: "Diagnostics", icon: Stethoscope },
 ];
 
 function healthTone(state: HealthState) {

@@ -2,6 +2,7 @@ import {
   API_BASE_URL,
   API_PATHS,
   type AudioDevicesResponse,
+  type DiagnosticsStatus,
   type ExportResponse,
   type HealthResponse,
   type HealthStatus,
@@ -16,7 +17,9 @@ import {
   type SessionView,
   type SettingsView,
   type SpeechSynthesisRequest,
+  type SttTestResponse,
   type TranscriptPair,
+  type VoiceMeeterStatus,
 } from "@app/shared";
 
 export interface ApiState<T> {
@@ -93,6 +96,33 @@ export function sendOrchestratorMessage(message: string): Promise<OrchestratorCh
 
 export function fetchAudioDevices(signal?: AbortSignal): Promise<AudioDevicesResponse> {
   return fetchJson<AudioDevicesResponse>(API_PATHS.audioDevices, { signal });
+}
+
+export function fetchVoiceMeeterStatus(signal?: AbortSignal): Promise<VoiceMeeterStatus> {
+  return fetchJson<VoiceMeeterStatus>(API_PATHS.voiceMeeter, { signal });
+}
+
+export function fetchDiagnosticsStatus(signal?: AbortSignal): Promise<DiagnosticsStatus> {
+  return fetchJson<DiagnosticsStatus>(API_PATHS.diagnostics, { signal });
+}
+
+/** Send a diagnostic PCM16 recording to the STT adapter. */
+export async function transcribeDiagnosticAudio(
+  samples: Int16Array,
+  sampleRate: number,
+  language?: string,
+): Promise<SttTestResponse> {
+  const params = new URLSearchParams({ sampleRate: String(sampleRate) });
+  if (language && language !== "auto") params.set("language", language);
+  const pcm = samples.buffer.slice(
+    samples.byteOffset,
+    samples.byteOffset + samples.byteLength,
+  ) as ArrayBuffer;
+  return fetchJson<SttTestResponse>(`${API_PATHS.diagnosticsStt}?${params.toString()}`, {
+    method: "POST",
+    headers: { "Content-Type": "audio/L16" },
+    body: pcm,
+  });
 }
 
 export function fetchSettings(signal?: AbortSignal): Promise<SettingsView> {

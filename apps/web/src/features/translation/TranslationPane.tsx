@@ -28,9 +28,12 @@ export function TranslationPane({ onOpenReport }: { onOpenReport?: () => void })
   const {
     devices,
     devicesLoading,
+    inputs,
     inputDeviceId,
     setInputDeviceId,
+    outputDeviceId,
     refreshDevices,
+    mix,
     session,
     segments,
     translations,
@@ -54,7 +57,7 @@ export function TranslationPane({ onOpenReport }: { onOpenReport?: () => void })
     stop: stopSpeech,
     speaking,
     error: speechError,
-  } = useSpeech();
+  } = useSpeech(outputDeviceId, mix.translated);
 
   const [draft, setDraft] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -181,14 +184,14 @@ export function TranslationPane({ onOpenReport }: { onOpenReport?: () => void })
       <div className="border-border/60 bg-card/25 flex flex-wrap items-end gap-4 border-b px-5 py-3">
         <DevicePicker
           label="Input device"
-          devices={devices?.inputs ?? []}
+          devices={inputs}
           value={inputDeviceId}
           onChange={setInputDeviceId}
           disabled={recording}
           hint={
             devicesLoading
               ? "Enumerating devices…"
-              : (devices?.detail ?? `${devices?.inputs.length ?? 0} input devices available`)
+              : (devices?.detail ?? `${inputs.length} browser input devices available`)
           }
         />
         <MicMeter level={level} peak={peak} active={recording} className="min-w-48 flex-1" />

@@ -24,6 +24,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { useAudioDevices } from "@/hooks/use-audio-devices";
+import { useAudioMix, type AudioMixState } from "@/hooks/use-audio-mix";
 import {
   appendSegment,
   createSession,
@@ -35,9 +37,16 @@ import { startPcmCapture, type PcmCapture } from "@/lib/audio-capture";
 export interface LiveSessionState {
   devices: AudioDevicesResponse | null;
   devicesLoading: boolean;
+  devicesError: string | null;
+  inputs: DeviceInfo[];
+  outputs: DeviceInfo[];
   inputDeviceId: string | null;
   setInputDeviceId: (id: string) => void;
+  outputDeviceId: string | null;
+  setOutputDeviceId: (id: string) => void;
+  requestDevicePermission: () => Promise<void>;
   refreshDevices: () => void;
+  mix: AudioMixState;
 
   session: SessionView | null;
   segments: TranscriptSegmentView[];
@@ -63,38 +72,6 @@ export interface LiveSessionState {
 
 const LiveSessionContext = createContext<LiveSessionState | null>(null);
 
-async function fallbackDevices(): Promise<AudioDevicesResponse> {
-  try {
-    const devices = await navigator.mediaDevices.enumerateDevices();
-    const inputs = devices
-      .filter((device) => device.kind === "audioinput")
-      .map<DeviceInfo>((device, index) => ({
-        id: device.deviceId || `input-${index}`,
-        name: device.label || `Microphone ${index + 1}`,
-        kind: "input",
-        channels: 1,
-        sampleRate: 16_000,
-        isDefault: device.deviceId === "default" || index === 0,
-        isLoopback: false,
-      }));
-    return {
-      inputs,
-      outputs: [],
-      loopback: [],
-      available: inputs.length > 0,
-      detail: inputs.length > 0 ? "Browser devices" : "No browser audio devices found.",
-    };
-  } catch {
-    return {
-      inputs: [],
-      outputs: [],
-      loopback: [],
-      available: false,
-      detail: "Device enumeration is unavailable.",
-    };
-  }
-}
-
 function toSegment(event: StreamEvent): TranscriptSegmentView | null {
   if (!event.segmentId || !event.text) return null;
   return {
@@ -112,9 +89,21 @@ function toSegment(event: StreamEvent): TranscriptSegmentView | null {
 }
 
 export function LiveSessionProvider({ children }: { children: ReactNode }) {
+  const {
+    inputs: browserInputs,
+    outputs: browserOutputs,
+    inputId,
+    outputId,
+    setInputId,
+    setOutputId,
+    loading: browserDevicesLoading,
+    error: devicesError,
+    refresh: refreshBrowserDevices,
+    requestPermission,
+  } = useAudioDevices();
+  const mix = useAudioMix();
   const [devices, setDevices] = useState<AudioDevicesResponse | null>(null);
   const [devicesLoading, setDevicesLoading] = useState(true);
-  const [inputDeviceId, setInputDeviceId] = useState<string | null>(null);
   const [session, setSession] = useState<SessionView | null>(null);
   const [segments, setSegments] = useState<TranscriptSegmentView[]>([]);
   const [translations, setTranslations] = useState<Record<string, string>>({});
@@ -133,31 +122,13 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
 
   const refreshDevices = useCallback(() => {
     setDevicesLoading(true);
-    void fetchAudioDevices()
-      .then((response) => {
-        if (response.available) {
-          setDevices(response);
-          setInputDeviceId(
-            (current) =>
-              current ??
-              response.inputs.find((device) => device.isDefault)?.id ??
-              response.inputs[0]?.id ??
-              null,
-          );
-        } else {
-          return fallbackDevices().then((fallback) => {
-            setDevices(fallback);
-            setInputDeviceId(
-              (current) => current ?? fallback.inputs.find((d) => d.isDefault)?.id ?? null,
-            );
-          });
-        }
-      })
-      .catch(() => {
-        void fallbackDevices().then(setDevices);
-      })
-      .finally(() => setDevicesLoading(false));
-  }, []);
+    void Promise.allSettled([
+      fetchAudioDevices()
+        .then((response) => setDevices(response))
+        .catch(() => setDevices(null)),
+      refreshBrowserDevices(),
+    ]).finally(() => setDevicesLoading(false));
+  }, [refreshBrowserDevices]);
 
   useEffect(() => {
     refreshDevices();
@@ -271,7 +242,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
       };
 
       const capture = await startPcmCapture({
-        deviceId: inputDeviceId,
+        deviceId: inputId,
         onChunk: (chunk) => {
           const active = socketRef.current;
           if (active && active.readyState === WebSocket.OPEN) {
@@ -306,7 +277,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
     }
   }, [
     applyEvent,
-    inputDeviceId,
+    inputId,
     recording,
     sourceLanguage,
     starting,
@@ -393,13 +364,50 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
     [segments],
   );
 
+  // Browser endpoints drive capture/playback; the WASAPI list stays available
+  // for loopback hints and the VoiceMeeter check.
+  const inputs = useMemo<DeviceInfo[]>(
+    () =>
+      browserInputs.map((device) => ({
+        id: device.id,
+        name: device.label,
+        kind: "input",
+        channels: 1,
+        sampleRate: 16_000,
+        isDefault: device.isDefault,
+        isLoopback: false,
+      })),
+    [browserInputs],
+  );
+
+  const outputs = useMemo<DeviceInfo[]>(
+    () =>
+      browserOutputs.map((device) => ({
+        id: device.id,
+        name: device.label,
+        kind: "output",
+        channels: 2,
+        sampleRate: 48_000,
+        isDefault: device.isDefault,
+        isLoopback: false,
+      })),
+    [browserOutputs],
+  );
+
   const value = useMemo<LiveSessionState>(
     () => ({
       devices,
-      devicesLoading,
-      inputDeviceId,
-      setInputDeviceId,
+      devicesLoading: devicesLoading || browserDevicesLoading,
+      devicesError,
+      inputs,
+      outputs,
+      inputDeviceId: inputId,
+      setInputDeviceId: setInputId,
+      outputDeviceId: outputId,
+      setOutputDeviceId: setOutputId,
+      requestDevicePermission: requestPermission,
       refreshDevices,
+      mix,
       session,
       segments,
       translations,
@@ -420,18 +428,27 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
     }),
     [
       addUtterance,
+      browserDevicesLoading,
       clear,
       devices,
+      devicesError,
       devicesLoading,
       error,
-      inputDeviceId,
+      inputId,
+      inputs,
       level,
       liveText,
+      mix,
+      outputId,
+      outputs,
       peak,
       recording,
       refreshDevices,
+      requestPermission,
       segments,
       session,
+      setInputId,
+      setOutputId,
       sourceLanguage,
       start,
       starting,

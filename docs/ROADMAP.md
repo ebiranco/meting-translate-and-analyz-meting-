@@ -55,6 +55,16 @@ Four phases. Each phase must leave the repo buildable, tested and documented.
 **Exit criteria:** `npm run check` passes, the sidecar builds, and a full meeting can be recorded,
 translated, reported and exported offline.
 
+## Post-MVP audio hardening (complete)
+
+- [x] Browser input/output device pickers with persisted selections
+- [x] Output routing through `HTMLMediaElement.setSinkId()` for AirPods/Bluetooth
+- [x] Routing test tone, Original/Translated mix sliders and live output meter
+- [x] Diagnostics view: microphone record/playback, isolated STT, isolated TTS
+- [x] `GET /api/v1/diagnostics` and `POST /api/v1/diagnostics/stt`
+- [x] VoiceMeeter / VB-Audio detection with 48 kHz lock reporting
+- [x] AirPods + VoiceMeeter Banana guide (`docs/audio-setup.md`)
+
 ## Deferred (explicitly out of this release)
 
 - [ ] Barge-in / ducking of system audio during TTS playback

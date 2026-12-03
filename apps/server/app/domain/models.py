@@ -231,6 +231,61 @@ class AudioDevicesResponse(WireModel):
     detail: str | None = None
 
 
+class VoiceMeeterDevice(WireModel):
+    """One virtual endpoint belonging to VoiceMeeter or VB-Audio."""
+
+    name: str
+    kind: DeviceKind
+    sample_rate: int
+    is_loopback: bool = False
+
+
+class VoiceMeeterStatus(WireModel):
+    """Result of scanning WASAPI and the browser for VoiceMeeter endpoints.
+
+    ``hands_free_disabled`` cannot be detected from an audio endpoint; it stays
+    ``None`` and the UI points at :file:`docs/audio-setup.md`.
+    """
+
+    detected: bool = False
+    driver: str | None = None
+    devices: list[VoiceMeeterDevice] = Field(default_factory=list)
+    sample_rate: int | None = None
+    sample_rate_locked: bool = False
+    target_sample_rate: int = 48_000
+    hands_free_disabled: bool | None = None
+    hands_free_devices: list[str] = Field(default_factory=list)
+    detail: str | None = None
+
+
+# --- Diagnostics -----------------------------------------------------------
+
+
+class DiagnosticsStatus(WireModel):
+    """Component availability for the standalone diagnostics panel."""
+
+    stt_available: bool = False
+    stt_adapter: str | None = None
+    stt_loaded: bool = False
+    tts_available: bool = False
+    tts_adapter: str | None = None
+    tts_loaded: bool = False
+    audio_available: bool = False
+    detail: str | None = None
+
+
+class SttTestResponse(WireModel):
+    """Transcript produced by an isolated STT test recording."""
+
+    text: str = ""
+    language: str = "auto"
+    adapter: str = ""
+    duration_ms: int = 0
+    latency_ms: float = 0.0
+    segment_count: int = 0
+    detail: str | None = None
+
+
 # --- Live transcript -------------------------------------------------------
 
 

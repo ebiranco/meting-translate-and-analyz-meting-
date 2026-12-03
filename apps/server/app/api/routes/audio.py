@@ -6,7 +6,12 @@ from fastapi import APIRouter, HTTPException, Request
 
 from app.adapters.audio.wasapi import WasapiAudioRouter
 from app.adapters.registry import AdapterRegistry
-from app.domain.models import AdapterKind, AudioDevicesResponse, AudioRoute
+from app.domain.models import (
+    AdapterKind,
+    AudioDevicesResponse,
+    AudioRoute,
+    VoiceMeeterStatus,
+)
 
 router = APIRouter(prefix="/audio", tags=["audio"])
 
@@ -33,6 +38,21 @@ async def list_devices(request: Request) -> AudioDevicesResponse:
             detail="Audio router is not registered.",
         )
     return await audio.devices()
+
+
+@router.get(
+    "/voicemeeter",
+    response_model=VoiceMeeterStatus,
+    summary="Check for VoiceMeeter / VB-Audio virtual endpoints",
+)
+async def voicemeeter(request: Request) -> VoiceMeeterStatus:
+    audio = _audio_router(request)
+    if audio is None:
+        return VoiceMeeterStatus(
+            detected=False,
+            detail="Audio router is not registered.",
+        )
+    return await audio.voicemeeter_status()
 
 
 @router.post(

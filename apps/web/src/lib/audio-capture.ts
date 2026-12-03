@@ -17,6 +17,84 @@ export interface PcmCaptureOptions {
   onLevel?: (level: number, peak: number) => void;
 }
 
+export interface RecordedPcm {
+  samples: Int16Array;
+  sampleRate: number;
+  durationMs: number;
+}
+
+export interface PcmRecording {
+  /** Stop capture and resolve with every sample collected so far. */
+  stop: () => Promise<RecordedPcm>;
+  /** Stop capture and discard the recording (used on unmount). */
+  cancel: () => void;
+}
+
+export interface PcmRecordingOptions {
+  deviceId?: string | null;
+  targetRate?: number;
+  onLevel?: (level: number, peak: number) => void;
+}
+
+function concatChunks(chunks: Int16Array[]): Int16Array {
+  const total = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+  const output = new Int16Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    output.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return output;
+}
+
+/**
+ * Collect microphone PCM16 until `stop()` is called. Diagnostics use this to
+ * record a short phrase and then either play it back or send it to STT.
+ */
+export async function startPcmRecording(
+  options: PcmRecordingOptions = {},
+): Promise<PcmRecording> {
+  const targetRate = options.targetRate ?? 16_000;
+  const chunks: Int16Array[] = [];
+  let stopped = false;
+  let stopping: Promise<RecordedPcm> | null = null;
+
+  const capture = await startPcmCapture({
+    deviceId: options.deviceId,
+    targetRate,
+    onChunk: (chunk) => {
+      if (!stopped) chunks.push(chunk);
+    },
+    onLevel: options.onLevel,
+  });
+
+  const finish = (): RecordedPcm => {
+    const samples = concatChunks(chunks);
+    chunks.length = 0;
+    return {
+      samples,
+      sampleRate: targetRate,
+      durationMs: Math.round((samples.length / targetRate) * 1000),
+    };
+  };
+
+  return {
+    stop() {
+      if (stopping) return stopping;
+      stopped = true;
+      capture.stop();
+      stopping = Promise.resolve(finish());
+      return stopping;
+    },
+    cancel() {
+      if (stopped) return;
+      stopped = true;
+      chunks.length = 0;
+      capture.stop();
+    },
+  };
+}
+
 export function downsample(
   input: Float32Array,
   inputRate: number,

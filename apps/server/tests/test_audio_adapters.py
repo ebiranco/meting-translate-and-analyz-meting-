@@ -185,6 +185,148 @@ async def test_devices_split_inputs_outputs_and_loopback() -> None:
     assert response.inputs[0].sample_rate == 16_000
 
 
+async def test_voicemeeter_status_detects_vb_audio_at_48k() -> None:
+    router = WasapiAudioRouter(device_provider=fake_devices)
+    await router.load()
+
+    status = await router.voicemeeter_status()
+
+    assert status.detected is True
+    assert status.driver == "VB-Audio Virtual Cable"
+    assert [device.name for device in status.devices] == [
+        "CABLE Input (VB-Audio Virtual Cable)",
+        "CABLE Output (VB-Audio Virtual Cable)",
+    ]
+    assert status.sample_rate == 48_000
+    assert status.sample_rate_locked is True
+    assert status.target_sample_rate == 48_000
+    assert status.hands_free_disabled is None
+
+
+async def test_voicemeeter_status_reports_missing_virtual_driver() -> None:
+    router = WasapiAudioRouter(
+        device_provider=lambda: [
+            {
+                "id": "mic-usb",
+                "name": "Microphone (USB Audio)",
+                "channels": 1,
+                "samplerate": 48_000,
+                "kind": "input",
+                "is_default": True,
+                "is_loopback": False,
+            }
+        ]
+    )
+    await router.load()
+
+    status = await router.voicemeeter_status()
+
+    assert status.detected is False
+    assert status.devices == []
+    assert status.detail is not None
+    assert "not detected" in status.detail.casefold()
+
+
+async def test_duplicate_host_api_endpoints_are_collapsed() -> None:
+    router = WasapiAudioRouter(
+        device_provider=lambda: [
+            {
+                "id": "ds",
+                "name": "VoiceMeeter Input (VB-Audio VoiceMeeter VAIO)",
+                "channels": 8,
+                "samplerate": 44_100,
+                "kind": "output",
+                "is_default": False,
+                "is_loopback": False,
+            },
+            {
+                "id": "wasapi",
+                "name": "VoiceMeeter Input (VB-Audio VoiceMeeter VAIO)",
+                "channels": 2,
+                "samplerate": 48_000,
+                "kind": "output",
+                "is_default": False,
+                "is_loopback": False,
+            },
+            {
+                "id": "mme",
+                "name": "Voicemeeter Input (VB-Audio Voi",
+                "channels": 8,
+                "samplerate": 44_100,
+                "kind": "output",
+                "is_default": False,
+                "is_loopback": False,
+            },
+        ]
+    )
+    await router.load()
+
+    response = await router.devices()
+
+    assert len(response.outputs) == 1
+    assert response.outputs[0].sample_rate == 48_000
+    assert response.outputs[0].id == "wasapi"
+
+
+async def test_voicemeeter_status_surfaces_hands_free_profile() -> None:
+    router = WasapiAudioRouter(
+        device_provider=lambda: [
+            {
+                "id": "vaio",
+                "name": "VoiceMeeter Input (VB-Audio VoiceMeeter VAIO)",
+                "channels": 2,
+                "samplerate": 48_000,
+                "kind": "output",
+                "is_default": False,
+                "is_loopback": False,
+            },
+            {
+                "id": "airpods",
+                "name": (
+                    "Headset (@System32\\drivers\\bthhfenum.sys,#2;%1 Hands-Free AG Audio%0"
+                    ";(AirPods Pro))"
+                ),
+                "channels": 1,
+                "samplerate": 8_000,
+                "kind": "output",
+                "is_default": False,
+                "is_loopback": False,
+            },
+        ]
+    )
+    await router.load()
+
+    status = await router.voicemeeter_status()
+
+    assert status.hands_free_disabled is False
+    assert len(status.hands_free_devices) == 1
+    assert "Hands-Free AG Audio" in status.hands_free_devices[0]
+
+
+async def test_voicemeeter_status_flags_a_non_48k_endpoint() -> None:
+    router = WasapiAudioRouter(
+        device_provider=lambda: [
+            {
+                "id": "vaio",
+                "name": "VoiceMeeter Input (VB-Audio VoiceMeeter VAIO)",
+                "channels": 2,
+                "samplerate": 44_100,
+                "kind": "output",
+                "is_default": False,
+                "is_loopback": False,
+            }
+        ]
+    )
+    await router.load()
+
+    status = await router.voicemeeter_status()
+
+    assert status.detected is True
+    assert status.driver == "Voicemeeter"
+    assert status.sample_rate == 44_100
+    assert status.sample_rate_locked is False
+
+
 async def test_device_metadata_is_clamped_to_valid_ranges() -> None:
     router = WasapiAudioRouter(
         device_provider=lambda: [

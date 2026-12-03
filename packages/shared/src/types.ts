@@ -151,6 +151,47 @@ export interface AudioDevicesResponse {
   detail: string | null;
 }
 
+export interface VoiceMeeterDevice {
+  name: string;
+  kind: DeviceKind;
+  sampleRate: number;
+  isLoopback: boolean;
+}
+
+/** Result of scanning WASAPI and the browser for VoiceMeeter / VB-Audio endpoints. */
+export interface VoiceMeeterStatus {
+  detected: boolean;
+  driver: string | null;
+  devices: VoiceMeeterDevice[];
+  sampleRate: number | null;
+  sampleRateLocked: boolean;
+  targetSampleRate: number;
+  handsFreeDisabled: boolean | null;
+  handsFreeDevices: string[];
+  detail: string | null;
+}
+
+export interface DiagnosticsStatus {
+  sttAvailable: boolean;
+  sttAdapter: string | null;
+  sttLoaded: boolean;
+  ttsAvailable: boolean;
+  ttsAdapter: string | null;
+  ttsLoaded: boolean;
+  audioAvailable: boolean;
+  detail: string | null;
+}
+
+export interface SttTestResponse {
+  text: string;
+  language: string;
+  adapter: string;
+  durationMs: number;
+  latencyMs: number;
+  segmentCount: number;
+  detail: string | null;
+}
+
 export interface TranscriptSegmentView {
   id: string;
   sessionId: string;

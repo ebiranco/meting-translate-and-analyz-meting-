@@ -52,7 +52,7 @@ The browser-only workflow (`npm run dev`) is fully supported; Tauri wraps the sa
 │   └── server/             # Python FastAPI backend
 ├── packages/
 │   └── shared/             # Shared types, constants, adapter interfaces
-├── docs/                   # Architecture, adapters, hardware, roadmap
+├── docs/                   # Architecture, adapters, audio setup, hardware, roadmap
 ├── scripts/                # Setup, dev, check and icon scripts
 ├── .opencode/              # Project skills for AI agents (dev-only)
 ├── tools/                  # Local dev harnesses, gitignored (OpenVorld)
@@ -149,6 +149,9 @@ rules.
 | `GET` | `/api/v1/health` | Service status, device and adapter inventory |
 | `GET` | `/health` | Unversioned alias for supervisors |
 | `GET` | `/api/v1/audio/devices` | WASAPI input, output and loopback devices |
+| `GET` | `/api/v1/audio/voicemeeter` | VoiceMeeter / VB-Audio endpoint and 48 kHz check |
+| `GET` | `/api/v1/diagnostics` | Standalone STT/TTS/audio availability |
+| `POST` | `/api/v1/diagnostics/stt` | Transcribe a short PCM16 diagnostic recording |
 | `POST` | `/api/v1/stt` | Batch transcription of an uploaded clip |
 | `WS` | `/api/v1/stt/stream` | Streaming PCM16 → partial/final transcript events |
 | `POST` | `/api/v1/translation` | Translate one utterance (local MT, cloud opt-in) |
@@ -233,8 +236,8 @@ choices, thread counts and compute types are tuned for that reality:
 - short audio windows and partial hypotheses
 - no model larger than what 4 CPU threads can sustain
 
-See [docs/HARDWARE.md](docs/HARDWARE.md) for budgets and [docs/ROADMAP.md](docs/ROADMAP.md) for
-the phase plan.
+See [docs/HARDWARE.md](docs/HARDWARE.md) for budgets, [docs/audio-setup.md](docs/audio-setup.md)
+for AirPods/VoiceMeeter routing and [docs/ROADMAP.md](docs/ROADMAP.md) for the phase plan.
 
 ## Configuration
 

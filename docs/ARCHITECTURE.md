@@ -88,6 +88,24 @@ JSON `StreamEvent` messages (`by_alias` camelCase):
 `sessionId` and `targetLanguage` are query parameters. When `sessionId` is present, finals are
 translated server-side and persisted through the repository, so a reload shows the same lines.
 
+### Pre-flight diagnostics
+
+`GET /api/v1/diagnostics` reports whether STT, TTS and the audio router are registered or loaded.
+`POST /api/v1/diagnostics/stt?sampleRate=…` accepts one raw PCM16 mono body (`audio/L16`) and
+returns the recognized text plus timing without creating a session or a database row. The UI's
+Diagnostics view uses it together with `/tts/speak` and browser-side playback. It also exposes a
+microphone record/playback loop that never leaves the browser.
+
+Device selection is split deliberately:
+
+- **Browser** (`enumerateDevices`, `setSinkId`) owns microphone capture and output routing because
+  those IDs are what `getUserMedia` and the `<audio>` element accept.
+- **WASAPI** remains authoritative for loopback capture, feedback-loop validation and the
+  VoiceMeeter / VB-Audio detection behind `GET /api/v1/audio/voicemeeter`.
+
+Selections persist in `localStorage`; they are origin-scoped and meaningless to the server. See
+[audio-setup.md](audio-setup.md) for AirPods/HFP and 48 kHz routing.
+
 
 ## Layers
 
@@ -228,7 +246,9 @@ All settings use the `VOXLINK_` environment prefix and load from `apps/server/.e
 - Unit tests for adapter contracts, registry behavior and health payloads.
 - Adapter implementations tested with tiny fixture models or fakes; CI never downloads weights.
 - Repository tests use a temporary SQLite database and cover bilingual segments, reports and export.
-- API tests cover settings hot-reload, streaming contracts and the session lifecycle.
+- API tests cover settings hot-reload, streaming contracts, diagnostics and the session lifecycle.
+- VoiceMeeter detection is unit-tested with injected endpoint lists, including 44.1 kHz and
+  missing-driver cases.
 - Frontend typecheck plus production build is the release gate; `npm run check` runs both.
 - Memory budget verification: `scripts/measure-memory.ps1` samples the live processes and fails
   above the 3 GB ceiling documented in `docs/HARDWARE.md`.
