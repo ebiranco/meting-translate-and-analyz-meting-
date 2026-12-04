@@ -2,79 +2,104 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* --------------------------------------------------------------------------
+   Liquid Glass 2.0 design tokens.
+   Dark mode: deep indigo/violet with cyan and magenta refracted light.
+   Light mode: soft porcelain pastels with the same layered depth.
+   -------------------------------------------------------------------------- */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.985 0.002 247);
-  --foreground: oklch(0.21 0.02 265);
+  --radius: 0.875rem;
+  --background: oklch(0.975 0.008 268);
+  --foreground: oklch(0.22 0.025 268);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.02 265);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.02 265);
-  --primary: oklch(0.55 0.19 264);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.96 0.01 260);
-  --secondary-foreground: oklch(0.28 0.03 265);
-  --muted: oklch(0.965 0.005 260);
-  --muted-foreground: oklch(0.55 0.02 260);
-  --accent: oklch(0.95 0.02 200);
-  --accent-foreground: oklch(0.28 0.04 220);
-  --destructive: oklch(0.58 0.22 27);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.91 0.008 260);
-  --input: oklch(0.91 0.008 260);
-  --ring: oklch(0.55 0.19 264);
-  --success: oklch(0.62 0.16 158);
-  --warning: oklch(0.72 0.16 75);
-  --chart-1: oklch(0.646 0.222 264);
-  --chart-2: oklch(0.6 0.118 184);
-  --chart-3: oklch(0.398 0.07 227);
-  --chart-4: oklch(0.828 0.189 84);
-  --chart-5: oklch(0.769 0.188 70);
-  --sidebar: oklch(0.975 0.004 250);
-  --sidebar-foreground: oklch(0.21 0.02 265);
-  --sidebar-primary: oklch(0.55 0.19 264);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.95 0.01 255);
-  --sidebar-accent-foreground: oklch(0.28 0.03 265);
-  --sidebar-border: oklch(0.91 0.008 260);
-  --sidebar-ring: oklch(0.55 0.19 264);
+  --card-foreground: oklch(0.22 0.025 268);
+  --popover: oklch(0.995 0.004 268);
+  --popover-foreground: oklch(0.22 0.025 268);
+  --primary: oklch(0.55 0.2 274);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.955 0.018 275);
+  --secondary-foreground: oklch(0.3 0.045 272);
+  --muted: oklch(0.955 0.012 270);
+  --muted-foreground: oklch(0.52 0.028 270);
+  --accent: oklch(0.94 0.035 210);
+  --accent-foreground: oklch(0.3 0.05 215);
+  --destructive: oklch(0.58 0.22 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.9 0.014 270);
+  --input: oklch(0.9 0.014 270);
+  --ring: oklch(0.58 0.2 274);
+  --success: oklch(0.6 0.15 160);
+  --warning: oklch(0.72 0.15 78);
+  --chart-1: oklch(0.62 0.22 274);
+  --chart-2: oklch(0.66 0.13 205);
+  --chart-3: oklch(0.62 0.19 330);
+  --chart-4: oklch(0.78 0.16 85);
+  --chart-5: oklch(0.68 0.17 25);
+  --sidebar: oklch(0.97 0.01 270);
+  --sidebar-foreground: oklch(0.22 0.025 268);
+  --sidebar-primary: oklch(0.55 0.2 274);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.945 0.02 272);
+  --sidebar-accent-foreground: oklch(0.3 0.045 272);
+  --sidebar-border: oklch(0.9 0.014 270);
+  --sidebar-ring: oklch(0.58 0.2 274);
+
+  --glass-tint: 78%;
+  --glass-border: 60%;
+  --glass-blur: 22px;
+  --glass-saturate: 165%;
+  --sheen: oklch(1 0 0 / 0.55);
+  --depth-color: oklch(0.35 0.06 274 / 0.16);
+  --ambient-a: oklch(0.72 0.16 274 / 0.24);
+  --ambient-b: oklch(0.8 0.12 205 / 0.2);
+  --ambient-c: oklch(0.82 0.13 330 / 0.14);
 }
 
 .dark {
-  --background: oklch(0.16 0.014 262);
-  --foreground: oklch(0.95 0.006 250);
-  --card: oklch(0.19 0.016 262);
-  --card-foreground: oklch(0.95 0.006 250);
-  --popover: oklch(0.19 0.016 262);
-  --popover-foreground: oklch(0.95 0.006 250);
-  --primary: oklch(0.68 0.16 268);
-  --primary-foreground: oklch(0.16 0.02 265);
-  --secondary: oklch(0.25 0.018 262);
-  --secondary-foreground: oklch(0.94 0.006 250);
-  --muted: oklch(0.235 0.015 262);
-  --muted-foreground: oklch(0.68 0.014 255);
-  --accent: oklch(0.27 0.03 205);
-  --accent-foreground: oklch(0.93 0.02 195);
-  --destructive: oklch(0.62 0.2 25);
+  --background: oklch(0.145 0.028 275);
+  --foreground: oklch(0.96 0.008 275);
+  --card: oklch(0.19 0.032 276);
+  --card-foreground: oklch(0.96 0.008 275);
+  --popover: oklch(0.2 0.034 276);
+  --popover-foreground: oklch(0.96 0.008 275);
+  --primary: oklch(0.72 0.17 276);
+  --primary-foreground: oklch(0.16 0.03 276);
+  --secondary: oklch(0.245 0.035 276);
+  --secondary-foreground: oklch(0.94 0.01 275);
+  --muted: oklch(0.235 0.03 276);
+  --muted-foreground: oklch(0.7 0.022 275);
+  --accent: oklch(0.28 0.05 210);
+  --accent-foreground: oklch(0.93 0.03 200);
+  --destructive: oklch(0.64 0.2 22);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.29 0.016 262);
-  --input: oklch(0.3 0.016 262);
-  --ring: oklch(0.68 0.16 268);
-  --success: oklch(0.72 0.15 158);
-  --warning: oklch(0.8 0.14 80);
-  --chart-1: oklch(0.68 0.16 268);
-  --chart-2: oklch(0.7 0.13 190);
-  --chart-3: oklch(0.75 0.12 300);
-  --chart-4: oklch(0.78 0.15 85);
-  --chart-5: oklch(0.7 0.17 30);
-  --sidebar: oklch(0.175 0.015 262);
-  --sidebar-foreground: oklch(0.95 0.006 250);
-  --sidebar-primary: oklch(0.68 0.16 268);
-  --sidebar-primary-foreground: oklch(0.16 0.02 265);
-  --sidebar-accent: oklch(0.245 0.02 262);
-  --sidebar-accent-foreground: oklch(0.94 0.006 250);
-  --sidebar-border: oklch(0.29 0.016 262);
-  --sidebar-ring: oklch(0.68 0.16 268);
+  --border: oklch(0.32 0.03 276 / 0.7);
+  --input: oklch(0.33 0.03 276 / 0.8);
+  --ring: oklch(0.72 0.17 276);
+  --success: oklch(0.74 0.15 160);
+  --warning: oklch(0.82 0.14 80);
+  --chart-1: oklch(0.72 0.17 276);
+  --chart-2: oklch(0.74 0.13 195);
+  --chart-3: oklch(0.76 0.14 325);
+  --chart-4: oklch(0.8 0.15 85);
+  --chart-5: oklch(0.72 0.17 28);
+  --sidebar: oklch(0.17 0.03 276);
+  --sidebar-foreground: oklch(0.96 0.008 275);
+  --sidebar-primary: oklch(0.72 0.17 276);
+  --sidebar-primary-foreground: oklch(0.16 0.03 276);
+  --sidebar-accent: oklch(0.25 0.035 276);
+  --sidebar-accent-foreground: oklch(0.94 0.01 275);
+  --sidebar-border: oklch(0.32 0.03 276 / 0.7);
+  --sidebar-ring: oklch(0.72 0.17 276);
+
+  --glass-tint: 42%;
+  --glass-border: 42%;
+  --glass-blur: 26px;
+  --glass-saturate: 175%;
+  --sheen: oklch(1 0 0 / 0.14);
+  --depth-color: oklch(0.05 0.03 275 / 0.62);
+  --ambient-a: oklch(0.6 0.21 278 / 0.4);
+  --ambient-b: oklch(0.66 0.16 200 / 0.3);
+  --ambient-c: oklch(0.64 0.2 330 / 0.24);
 }
 
 @theme inline {
@@ -113,12 +138,17 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --font-sans:
-    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    "Inter Variable", "Vazirmatn Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  --font-display:
+    "Inter Variable", "Vazirmatn Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-fa: "Vazirmatn Variable", "Inter Variable", ui-sans-serif, Tahoma, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --radius-sm: calc(var(--radius) - 4px);
+  --radius-sm: calc(var(--radius) - 5px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 5px);
+  --radius-2xl: calc(var(--radius) + 12px);
 }
 
 @layer base {
@@ -132,21 +162,33 @@
     height: 100%;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
     overflow: hidden;
   }
 
+  html[dir="rtl"] body,
+  html[lang="fa"] body {
+    font-family: var(--font-fa);
+    letter-spacing: 0;
+  }
+
   ::selection {
-    background-color: color-mix(in oklch, var(--color-primary) 35%, transparent);
+    background-color: color-mix(in oklch, var(--color-primary) 38%, transparent);
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-border) transparent;
+    scrollbar-color: color-mix(in oklch, var(--color-primary) 35%, transparent) transparent;
   }
 
   *::-webkit-scrollbar {
@@ -155,55 +197,347 @@
   }
 
   *::-webkit-scrollbar-thumb {
-    background-color: var(--color-border);
+    background-color: color-mix(in oklch, var(--color-primary) 32%, transparent);
     border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklch, var(--color-primary) 55%, transparent);
   }
 
   *::-webkit-scrollbar-track {
     background: transparent;
   }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in oklch, var(--color-ring) 85%, white 15%);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: color-mix(in oklch, var(--color-muted-foreground) 75%, transparent);
+  }
 }
 
-@utility text-balance {
-  text-wrap: balance;
-}
-
-/* Subtle ambient background used by the app shell. */
+/* Ambient aurora with three refracted light sources plus a fine grain layer. */
 @utility app-glow {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-background);
   background-image:
-    radial-gradient(60rem 32rem at 15% -10%, color-mix(in oklch, var(--color-primary) 22%, transparent), transparent 65%),
-    radial-gradient(48rem 28rem at 95% 0%, color-mix(in oklch, var(--color-chart-2) 16%, transparent), transparent 60%);
+    radial-gradient(58rem 34rem at 8% -12%, var(--ambient-a), transparent 62%),
+    radial-gradient(48rem 30rem at 102% 2%, var(--ambient-b), transparent 58%),
+    radial-gradient(44rem 28rem at 50% 118%, var(--ambient-c), transparent 62%);
 }
 
-/* Glassmorphism surfaces: translucent card + blur, tuned per theme via tokens. */
+.app-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+}
+
+/* --------------------------------------------------------------------------
+   Glass layers. Each level is a separate physical sheet: tint, inner sheen,
+   diffused drop shadow and a hairline border that catches the ambient light.
+   -------------------------------------------------------------------------- */
 @utility glass {
-  background-color: color-mix(in oklch, var(--color-card) 72%, transparent);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  border-color: color-mix(in oklch, var(--color-border) 65%, transparent);
+  background-color: color-mix(in oklch, var(--color-card) var(--glass-tint), transparent);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border-color: color-mix(in oklch, var(--color-border) var(--glass-border), transparent);
+  box-shadow:
+    inset 0 1px 0 var(--sheen),
+    0 1px 2px color-mix(in oklch, var(--depth-color) 60%, transparent),
+    0 18px 40px -24px var(--depth-color);
 }
 
 @utility glass-strong {
-  background-color: color-mix(in oklch, var(--color-card) 88%, transparent);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  border-color: color-mix(in oklch, var(--color-border) 75%, transparent);
+  background-color: color-mix(in oklch, var(--color-card) calc(var(--glass-tint) + 22%), transparent);
+  backdrop-filter: blur(calc(var(--glass-blur) + 10px)) saturate(calc(var(--glass-saturate) + 10%));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 10px))
+    saturate(calc(var(--glass-saturate) + 10%));
+  border-color: color-mix(in oklch, var(--color-border) calc(var(--glass-border) + 18%), transparent);
+  box-shadow:
+    inset 0 1px 0 var(--sheen),
+    0 2px 6px color-mix(in oklch, var(--depth-color) 50%, transparent),
+    0 28px 60px -34px var(--depth-color);
 }
 
 @utility glass-panel {
-  background-color: color-mix(in oklch, var(--color-card) 55%, transparent);
-  backdrop-filter: blur(10px) saturate(130%);
-  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  background-color: color-mix(in oklch, var(--color-card) calc(var(--glass-tint) - 16%), transparent);
+  backdrop-filter: blur(calc(var(--glass-blur) - 8px)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) - 8px)) saturate(var(--glass-saturate));
+  border-color: color-mix(in oklch, var(--color-border) calc(var(--glass-border) - 8%), transparent);
 }
 
-/* Animated gradient hairline used by the current teleprompter line. */
-@utility text-gradient {
+@utility glass-rail {
+  background-color: color-mix(in oklch, var(--color-sidebar) 58%, transparent);
+  backdrop-filter: blur(30px) saturate(150%);
+  -webkit-backdrop-filter: blur(30px) saturate(150%);
+  border-color: color-mix(in oklch, var(--color-border) 55%, transparent);
+}
+
+/* A single specular highlight that follows the top edge of a raised surface. */
+.sheen-top {
+  position: relative;
+}
+
+.sheen-top::after {
+  content: "";
+  position: absolute;
+  inset-inline: 1px;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklch, var(--sheen) 70%, transparent) 22%,
+    color-mix(in oklch, var(--sheen) 92%, transparent) 50%,
+    color-mix(in oklch, var(--sheen) 70%, transparent) 78%,
+    transparent
+  );
+}
+
+/* --------------------------------------------------------------------------
+   Depth + micro-interactions
+   -------------------------------------------------------------------------- */
+@utility depth-1 {
+  box-shadow:
+    0 1px 0 color-mix(in oklch, var(--sheen) 45%, transparent),
+    0 2px 4px -2px var(--depth-color),
+    0 12px 24px -14px var(--depth-color);
+}
+
+@utility depth-2 {
+  box-shadow:
+    0 1px 0 color-mix(in oklch, var(--sheen) 55%, transparent),
+    0 6px 12px -8px var(--depth-color),
+    0 28px 56px -30px var(--depth-color);
+}
+
+.lift {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 0 color-mix(in oklch, var(--sheen) 60%, transparent),
+    0 10px 20px -12px var(--depth-color),
+    0 34px 64px -32px var(--depth-color);
+}
+
+.tilt-hover {
+  transform-style: preserve-3d;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tilt-hover:hover {
+  transform: perspective(900px) rotateX(1.4deg) rotateY(-1.8deg) translateY(-2px);
+}
+
+.press {
+  transition:
+    transform 120ms ease,
+    filter 160ms ease;
+}
+
+.press:active {
+  transform: scale(0.97);
+  filter: brightness(1.05);
+}
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    color-mix(in oklch, var(--sheen) 55%, transparent) 48%,
+    transparent 62%
+  );
+  transform: translateX(-120%);
+  animation: sheen-sweep 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@utility aurora-text {
   background-image: linear-gradient(
     100deg,
     var(--color-foreground) 0%,
-    color-mix(in oklch, var(--color-primary) 70%, var(--color-foreground)) 100%
+    color-mix(in oklch, var(--color-primary) 80%, var(--color-foreground)) 55%,
+    color-mix(in oklch, var(--color-chart-2) 70%, var(--color-foreground)) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-foreground) 0%,
+    color-mix(in oklch, var(--color-primary) 72%, var(--color-foreground)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility ring-glow {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--color-primary) 42%, transparent),
+    0 0 24px -4px color-mix(in oklch, var(--color-primary) 45%, transparent);
+}
+
+.dot-pulse {
+  position: relative;
+}
+
+.dot-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  background: color-mix(in oklch, var(--color-success) 55%, transparent);
+  animation: dot-ring 2s ease-out infinite;
+  pointer-events: none;
+}
+
+@utility enter-up {
+  animation: enter-up 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility enter-fade {
+  animation: enter-fade 360ms ease both;
+}
+
+@utility float-slow {
+  animation: float-slow 9s ease-in-out infinite;
+}
+
+@utility no-drag {
+  -webkit-app-region: no-drag;
+}
+
+@utility widget-drag {
+  -webkit-app-region: drag;
+}
+
+/* Logical-direction helpers so RTL mirrors without per-component overrides. */
+@utility start-2 {
+  inset-inline-start: 0.5rem;
+}
+
+@utility end-2 {
+  inset-inline-end: 0.5rem;
+}
+
+@utility flip-rtl {
+  transition: transform 220ms ease;
+}
+
+html[dir="rtl"] .flip-rtl {
+  transform: scaleX(-1);
+}
+
+@keyframes sheen-sweep {
+  0%,
+  55% {
+    transform: translateX(-120%);
+  }
+  85%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes dot-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+@keyframes live-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Frameless floating widget: the window itself must be transparent. */
+html[data-surface="app"] {
+  background-color: var(--color-background);
+}
+
+body.widget-root,
+body.widget-root #root {
+  background: transparent !important;
+  overflow: hidden;
 }

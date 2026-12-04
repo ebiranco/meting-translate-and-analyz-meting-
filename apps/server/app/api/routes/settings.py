@@ -39,6 +39,8 @@ async def write_setting(key: str, payload: SettingUpdate, request: Request) -> S
         )
     if key == "tts_mode" and payload.value not in {"local", "cloud-clone"}:
         raise HTTPException(status_code=400, detail="tts_mode must be 'local' or 'cloud-clone'.")
+    if key.endswith("_mode") and key != "tts_mode" and payload.value not in {"local", "cloud"}:
+        raise HTTPException(status_code=400, detail=f"{key} must be 'local' or 'cloud'.")
     await asyncio.to_thread(orchestrator.set_override, key, payload.value)
     runtime = _runtime(request)
     await asyncio.to_thread(runtime.apply_from_db)

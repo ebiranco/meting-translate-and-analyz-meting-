@@ -8,6 +8,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
+import { useI18n } from "@/lib/i18n";
 
 interface LanguageBarProps {
   source: string;
@@ -22,6 +23,7 @@ export function LanguageBar({
   onSourceChange,
   onTargetChange,
 }: LanguageBarProps) {
+  const { t } = useI18n();
   const swap = () => {
     if (source === "auto") {
       onSourceChange(target as LanguageTag);
@@ -35,7 +37,7 @@ export function LanguageBar({
   return (
     <div className="border-border/60 bg-card/30 flex items-end gap-3 border-b px-5 py-3">
       <SelectField
-        label="Listen in"
+        label={t("lang.listenIn")}
         value={source}
         onChange={(event) => onSourceChange(event.target.value)}
         className="w-44"
@@ -52,14 +54,14 @@ export function LanguageBar({
         size="icon"
         className="mb-0.5 size-8 shrink-0"
         onClick={swap}
-        aria-label="Swap languages"
-        title="Swap languages"
+        aria-label={t("lang.swap")}
+        title={t("lang.swap")}
       >
-        <ArrowLeftRight className="size-4" />
+        <ArrowLeftRight className="size-4 flip-rtl" />
       </Button>
 
       <SelectField
-        label="Translate to"
+        label={t("lang.translateTo")}
         value={target}
         onChange={(event) => onTargetChange(event.target.value)}
         className="w-44"
@@ -71,9 +73,9 @@ export function LanguageBar({
         ))}
       </SelectField>
 
-      <span className="text-muted-foreground ml-auto hidden items-center gap-1.5 pb-1 text-[11px] lg:flex">
+      <span className="text-muted-foreground ms-auto hidden items-center gap-1.5 pb-1 text-[11px] lg:flex">
         <Sparkles className="size-3.5" aria-hidden="true" />
-        Streaming transcription · auto-detect available
+        {t("lang.streaming")}
       </span>
     </div>
   );

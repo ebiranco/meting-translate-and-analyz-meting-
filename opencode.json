@@ -72,20 +72,29 @@
   },
   "plugins": [
     "@hueyexe/opencode-ensemble@0.21.5",
-    "@gitdamnit/checkpoint-orchestrator@2.0.0"
+    "@gitdamnit/checkpoint-orchestrator@2.0.0",
+    "@bfirestone45/opencode-frontend-design@0.5.0"
   ],
   "mcp": {
     "servers": {
       "codebase-memory": {
         "type": "local",
-        "command": ["npx", "-y", "codebase-memory-mcp"],
+        "command": [
+          "npx",
+          "-y",
+          "codebase-memory-mcp"
+        ],
         "timeout": {
           "startup": 180000
         }
       },
       "live-translate": {
         "type": "local",
-        "command": ["npx", "-y", "live-translate-mcp"],
+        "command": [
+          "npx",
+          "-y",
+          "live-translate-mcp"
+        ],
         "environment": {
           "ANTHROPIC_API_KEY": "{env:ANTHROPIC_API_KEY}"
         },
@@ -95,7 +104,11 @@
       },
       "vocalingo": {
         "type": "local",
-        "command": ["npx", "-y", "vocalingo-mcp-server"],
+        "command": [
+          "npx",
+          "-y",
+          "vocalingo-mcp-server"
+        ],
         "disabled": true,
         "environment": {
           "DASHSCOPE_API_KEY": "{env:DASHSCOPE_API_KEY}",
@@ -105,7 +118,47 @@
         "timeout": {
           "startup": 120000
         }
+      },
+      "shadcn": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "shadcn@latest",
+          "mcp"
+        ],
+        "timeout": {
+          "startup": 120000
+        }
+      },
+      "21st-magic": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@21st-dev/magic@latest"
+        ],
+        "disabled": true,
+        "environment": {
+          "TWENTY_FIRST_API_KEY": "{env:TWENTY_FIRST_API_KEY}"
+        },
+        "timeout": {
+          "startup": 120000
+        }
       }
+    },
+    "layoza": {
+      "type": "local",
+      "command": [
+        "cmd",
+        "/c",
+        "npx",
+        "-y",
+        "-p",
+        "layoza",
+        "layoza-mcp"
+      ],
+      "enabled": true
     }
   },
   "providers": {
@@ -120,13 +173,21 @@
           "releaseDate": "2026-10",
           "capabilities": {
             "tools": true,
-            "input": ["text"],
-            "output": ["text"],
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
             "temperature": true,
             "reasoning": {
               "supported": true,
               "toggle": true,
-              "effort": ["low", "high", "max"]
+              "effort": [
+                "low",
+                "high",
+                "max"
+              ]
             }
           },
           "cost": {
@@ -142,9 +203,15 @@
             "output": 8192
           },
           "variants": [
-            { "id": "low" },
-            { "id": "high" },
-            { "id": "max" }
+            {
+              "id": "low"
+            },
+            {
+              "id": "high"
+            },
+            {
+              "id": "max"
+            }
           ]
         },
         "deepseek-v4.1-flash-free": {
@@ -154,13 +221,21 @@
           "releaseDate": "2026-10",
           "capabilities": {
             "tools": true,
-            "input": ["text"],
-            "output": ["text"],
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
             "temperature": true,
             "reasoning": {
               "supported": true,
               "toggle": true,
-              "effort": ["low", "high", "max"]
+              "effort": [
+                "low",
+                "high",
+                "max"
+              ]
             }
           },
           "limit": {
@@ -168,9 +243,15 @@
             "output": 8192
           },
           "variants": [
-            { "id": "low" },
-            { "id": "high" },
-            { "id": "max" }
+            {
+              "id": "low"
+            },
+            {
+              "id": "high"
+            },
+            {
+              "id": "max"
+            }
           ]
         },
         "deepseek-v4-pro": {
@@ -180,13 +261,20 @@
           "releaseDate": "2026-04",
           "capabilities": {
             "tools": true,
-            "input": ["text"],
-            "output": ["text"],
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
             "temperature": true,
             "reasoning": {
               "supported": true,
               "toggle": true,
-              "effort": ["high", "max"]
+              "effort": [
+                "high",
+                "max"
+              ]
             }
           },
           "cost": {
@@ -202,8 +290,12 @@
             "output": 8192
           },
           "variants": [
-            { "id": "high" },
-            { "id": "max" }
+            {
+              "id": "high"
+            },
+            {
+              "id": "max"
+            }
           ]
         }
       }

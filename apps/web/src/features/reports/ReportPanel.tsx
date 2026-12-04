@@ -15,9 +15,11 @@ import {
   listSessions,
 } from "@/lib/api";
 import { downloadText } from "@/lib/download";
+import { useI18n } from "@/lib/i18n";
 
 /** Session history + side-by-side bilingual transcript and Summarizer report. */
 export function ReportPanel({ className }: { className?: string }) {
+  const { t } = useI18n();
   const { session: liveSession } = useLiveSession();
   const [sessions, setSessions] = useState<SessionView[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -123,11 +125,11 @@ export function ReportPanel({ className }: { className?: string }) {
         <div className="min-w-0">
           <h1 className="flex items-center gap-2 text-base font-semibold tracking-tight">
             <FileText className="size-4" aria-hidden="true" />
-            Meeting report
+            {t("report.title")}
             <Badge variant="outline">bilingual</Badge>
           </h1>
           <p className="text-muted-foreground mt-0.5 text-xs">
-            Side-by-side original and translated transcript, decisions and action items.
+            {t("report.subtitle")}
           </p>
         </div>
 

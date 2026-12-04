@@ -94,6 +94,20 @@ class Settings(BaseSettings):
     cloud_tts_voice_id: str | None = None
     cloud_tts_timeout_s: float = Field(default=20.0, ge=1.0, le=120.0)
 
+    # --- Cloud providers (opt-in; unset keys simply disable a path) --------
+    cloud_stt_provider: str = "local"
+    cloud_stt_base_url: str | None = None
+    cloud_stt_api_key: str | None = None
+    cloud_tts_provider: str = "elevenlabs"
+    cloud_clone_provider: str = "elevenlabs"
+    cloud_translation_provider: str = "openai"
+    elevenlabs_api_key: str | None = None
+    openai_api_key: str | None = None
+    deepl_api_key: str | None = None
+    google_translate_api_key: str | None = None
+    azure_speech_key: str | None = None
+    azure_speech_region: str | None = None
+
     # --- Streaming / limits ------------------------------------------------
     # Heavy models are loaded lazily on first use unless this is enabled.
     preload_models: bool = False

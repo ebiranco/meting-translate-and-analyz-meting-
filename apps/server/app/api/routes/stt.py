@@ -42,9 +42,35 @@ def _stt_adapter(request: Request) -> STTAdapter | None:
     return None
 
 
-def _translator(request: Request):
+def _translation_mode(app: object) -> str:
+    """Read the persisted translation mode, defaulting to local."""
+    runtime = getattr(getattr(app, "state", None), "runtime", None)
+    if runtime is None:
+        return "local"
+    try:
+        return runtime.modes().translation.value
+    except Exception:  # noqa: BLE001 - settings must never break the socket
+        return "local"
+
+
+def _translator(request: Request, mode: str = "local"):
+    """Pick the translation adapter for the active local/cloud mode.
+
+    Cloud is opt-in: it is used only when the runtime mode is ``cloud`` and the
+    adapter reports configured credentials. Otherwise the local engine stays in
+    charge, so a missing key never breaks live translation.
+    """
     registry: AdapterRegistry = request.app.state.adapters
-    for adapter in registry.of_kind(AdapterKind.TRANSLATION):
+    adapters = list(registry.of_kind(AdapterKind.TRANSLATION))
+
+    if mode == "cloud":
+        for adapter in adapters:
+            if adapter.descriptor.location.value == "cloud" and getattr(
+                adapter, "is_configured", False
+            ):
+                return adapter
+
+    for adapter in adapters:
         if adapter.descriptor.location.value != "cloud":
             return adapter
     return None
@@ -152,7 +178,7 @@ async def stream(websocket: WebSocket) -> None:
         language=language,
         target_language=target_language,
         session_id=session_id,
-        translator=_translator(request),  # type: ignore[arg-type]
+        translator=_translator(request, _translation_mode(websocket)),  # type: ignore[arg-type]
         context_window=settings.translation_max_context,
     )
 

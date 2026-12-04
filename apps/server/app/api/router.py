@@ -4,9 +4,11 @@ from fastapi import APIRouter
 
 from app.api.routes import (
     audio,
+    connections,
     diagnostics,
     health,
     orchestrator,
+    presentations,
     progress,
     sessions,
     settings,
@@ -26,5 +28,7 @@ api_router.include_router(translation.router)
 api_router.include_router(tts.router)
 api_router.include_router(sessions.router)
 api_router.include_router(settings.router)
+api_router.include_router(presentations.router)
+api_router.include_router(connections.router)
 
 __all__ = ["api_router"]

@@ -295,12 +295,79 @@ export interface ExportResponse {
   markdown: string;
 }
 
+export type ServiceMode = "local" | "cloud";
+
+/** Local/cloud selection per capability. */
+export interface ServiceModes {
+  stt: ServiceMode;
+  translation: ServiceMode;
+  tts: ServiceMode;
+  cloning: ServiceMode;
+}
+
+export type ConnectionService = "cloning" | "tts" | "translation";
+
+/** Which credentials are configured for a cloud capability (never the secret). */
+export interface ConnectionState {
+  service: ConnectionService;
+  configured: boolean;
+  provider: string | null;
+  detail: string | null;
+}
+
 export interface SettingsView {
   ttsMode: string;
   ttsVoice: string;
   ttsLoaded: boolean;
   translatorEngine: string;
   overrides: Record<string, string>;
+  modes: ServiceModes;
+  connections: ConnectionState[];
+}
+
+export interface ConnectionTestRequest {
+  service: ConnectionService;
+  provider: string;
+  apiKey?: string | null;
+  baseUrl?: string | null;
+  model?: string | null;
+}
+
+export interface ConnectionTestResult {
+  service: string;
+  provider: string;
+  ok: boolean;
+  status: number | null;
+  latencyMs: number | null;
+  detail: string;
+}
+
+export interface ConnectionTestAllResponse {
+  results: ConnectionTestResult[];
+  testedAt: IsoTimestamp;
+}
+
+/** One section of an uploaded presentation, with a speaking-time budget. */
+export interface PresentationSection {
+  id: string;
+  title: string;
+  level: number;
+  body: string;
+  keyPoints: string[];
+  wordCount: number;
+  budgetSeconds: number;
+  startSeconds: number;
+}
+
+export type PresentationFormat = "pdf" | "docx" | "md" | "txt";
+
+export interface PresentationDocument {
+  filename: string;
+  format: PresentationFormat;
+  title: string;
+  sections: PresentationSection[];
+  wordCount: number;
+  estimatedMinutes: number;
 }
 
 /** Wire payload for `POST /api/v1/tts/speak` (camelCase on the wire). */

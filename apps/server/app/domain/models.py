@@ -405,6 +405,93 @@ class ExportResponse(WireModel):
     markdown: str
 
 
+# -- Local / cloud mode selection ------------------------------------------
+
+
+class ServiceMode(StrEnum):
+    LOCAL = "local"
+    CLOUD = "cloud"
+
+
+class ServiceModes(WireModel):
+    """Where each capability runs. Defaults keep everything on-device."""
+
+    stt: ServiceMode = ServiceMode.LOCAL
+    translation: ServiceMode = ServiceMode.LOCAL
+    tts: ServiceMode = ServiceMode.LOCAL
+    cloning: ServiceMode = ServiceMode.LOCAL
+
+
+class ConnectionService(StrEnum):
+    CLONING = "cloning"
+    TTS = "tts"
+    TRANSLATION = "translation"
+
+
+class ConnectionState(WireModel):
+    """Which credentials are configured for a cloud capability.
+
+    Never carries the secret itself; ``detail`` explains what is missing.
+    """
+
+    service: ConnectionService
+    configured: bool
+    provider: str | None = None
+    detail: str | None = None
+
+
+class ConnectionTestRequest(WireModel):
+    service: ConnectionService
+    provider: str = Field(min_length=1, max_length=60)
+    api_key: str | None = None
+    base_url: str | None = None
+    model: str | None = None
+
+
+class ConnectionTestResult(WireModel):
+    service: str
+    provider: str
+    ok: bool
+    status: int | None = None
+    latency_ms: float | None = None
+    detail: str
+
+
+class ConnectionTestAllResponse(WireModel):
+    results: list[ConnectionTestResult] = Field(default_factory=list)
+    tested_at: datetime = Field(default_factory=utc_now)
+
+
+# -- Presentations ---------------------------------------------------------
+
+
+class PresentationFormat(StrEnum):
+    PDF = "pdf"
+    DOCX = "docx"
+    MD = "md"
+    TXT = "txt"
+
+
+class PresentationSection(WireModel):
+    id: str
+    title: str
+    level: int = Field(default=2, ge=1, le=6)
+    body: str = ""
+    key_points: list[str] = Field(default_factory=list)
+    word_count: int = Field(default=0, ge=0)
+    budget_seconds: int = Field(default=0, ge=0)
+    start_seconds: int = Field(default=0, ge=0)
+
+
+class PresentationDocument(WireModel):
+    filename: str
+    format: PresentationFormat
+    title: str
+    sections: list[PresentationSection] = Field(default_factory=list)
+    word_count: int = Field(default=0, ge=0)
+    estimated_minutes: int = Field(default=0, ge=0)
+
+
 class SettingsView(WireModel):
     """Effective runtime settings plus the raw persisted overrides."""
 
@@ -413,6 +500,8 @@ class SettingsView(WireModel):
     tts_loaded: bool
     translator_engine: str
     overrides: dict[str, str] = Field(default_factory=dict)
+    modes: ServiceModes = Field(default_factory=ServiceModes)
+    connections: list[ConnectionState] = Field(default_factory=list)
 
 
 class SettingUpdate(WireModel):

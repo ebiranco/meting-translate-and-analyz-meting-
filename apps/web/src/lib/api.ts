@@ -2,11 +2,15 @@ import {
   API_BASE_URL,
   API_PATHS,
   type AudioDevicesResponse,
+  type ConnectionTestAllResponse,
+  type ConnectionTestRequest,
+  type ConnectionTestResult,
   type DiagnosticsStatus,
   type ExportResponse,
   type HealthResponse,
   type HealthStatus,
   type OrchestratorChatResponse,
+  type PresentationDocument,
   type ProgressReportEntry,
   type ProgressSnapshot,
   type ProgressUpdate,
@@ -145,6 +149,40 @@ export function updateSetting(key: string, value: string): Promise<SettingsView>
 
 export function fetchTtsVoices(signal?: AbortSignal): Promise<{ voices: string[] }> {
   return fetchJson<{ voices: string[] }>(`${API_PATHS.tts}/voices`, { signal });
+}
+
+/** Upload a PDF/DOCX/Markdown/TXT deck and receive its parsed sections. */
+export async function parsePresentation(file: File): Promise<PresentationDocument> {
+  const body = new FormData();
+  body.append("file", file, file.name);
+  const response = await fetch(`${API_BASE_URL}${API_PATHS.presentationsParse}`, {
+    method: "POST",
+    headers: { Accept: "application/json" },
+    body,
+  });
+  if (!response.ok) {
+    let detail = `${response.status} ${response.statusText}`;
+    try {
+      const payload = (await response.json()) as { detail?: string };
+      if (payload.detail) detail = payload.detail;
+    } catch {
+      /* non-JSON error body */
+    }
+    throw new Error(detail);
+  }
+  return (await response.json()) as PresentationDocument;
+}
+
+export function testConnection(body: ConnectionTestRequest): Promise<ConnectionTestResult> {
+  return fetchJson<ConnectionTestResult>(API_PATHS.connectionsTest, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function testAllConnections(): Promise<ConnectionTestAllResponse> {
+  return fetchJson<ConnectionTestAllResponse>(API_PATHS.connectionsTestAll, { method: "POST" });
 }
 
 export function listSessions(signal?: AbortSignal): Promise<SessionView[]> {

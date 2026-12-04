@@ -5,6 +5,7 @@ import type { TranscriptSegmentView } from "@app/shared";
 
 import { Badge } from "@/components/ui/badge";
 import { formatClock } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 interface LiveTranscriptProps {
@@ -30,6 +31,7 @@ export function LiveTranscript({
   translating = false,
   className,
 }: LiveTranscriptProps) {
+  const { t } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottomRef = useRef(true);
 
@@ -51,7 +53,7 @@ export function LiveTranscript({
       <div className="flex items-center justify-between gap-3 px-1 pb-2">
         <span className="text-muted-foreground inline-flex items-center gap-1.5 text-[11px]">
           <Captions className="size-3.5" aria-hidden="true" />
-          Live transcript
+          {t("transcript.title")}
         </span>
         {translating ? (
           <Badge variant="outline" className="gap-1.5">
@@ -59,11 +61,13 @@ export function LiveTranscript({
               className="bg-primary size-1.5 animate-pulse rounded-full"
               aria-hidden="true"
             />
-            Translating
+            {t("transcript.translating")}
           </Badge>
         ) : (
           <span className="text-muted-foreground/70 font-mono text-[10px] tabular-nums">
-            {segments.length} {segments.length === 1 ? "segment" : "segments"}
+            {segments.length === 1
+              ? t("transcript.segmentOne", { count: segments.length })
+              : t("transcript.segmentMany", { count: segments.length })}
           </span>
         )}
       </div>
@@ -74,9 +78,9 @@ export function LiveTranscript({
             <span className="border-border/70 bg-muted/40 grid size-10 place-items-center rounded-full border border-dashed">
               <Captions className="text-muted-foreground size-4" aria-hidden="true" />
             </span>
-            <p className="text-sm font-medium">Captions</p>
+            <p className="text-sm font-medium">{t("transcript.captions")}</p>
             <p className="text-muted-foreground max-w-56 text-[11px] leading-snug">
-              Captions appear here as soon as the first segment is transcribed.
+              {t("transcript.empty")}
             </p>
           </div>
         ) : (
@@ -102,7 +106,7 @@ export function LiveTranscript({
                         </span>
                       </header>
                       <p className="text-muted-foreground text-sm leading-relaxed italic">
-                        {segment.text || "Listening…"}
+                        {segment.text || t("transcript.listening")}
                       </p>
                     </div>
                   </article>
@@ -127,7 +131,7 @@ export function LiveTranscript({
                     </header>
                     <p className="text-foreground text-sm leading-relaxed">{segment.text}</p>
                     {translations[segment.id] ? (
-                      <p className="border-primary/50 text-muted-foreground mt-1.5 border-l-2 pl-3 text-[13px] leading-relaxed">
+                      <p className="border-primary/50 text-muted-foreground mt-1.5 border-s-2 ps-3 text-[13px] leading-relaxed">
                         {translations[segment.id]}
                       </p>
                     ) : null}

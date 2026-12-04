@@ -18,6 +18,18 @@
       } catch (error) {
         /* storage unavailable */
       }
+      // Apply the saved locale before first paint so RTL never flashes LTR.
+      try {
+        var locale = localStorage.getItem("voxlink-locale");
+        if (locale === "fa") {
+          document.documentElement.lang = "fa";
+          document.documentElement.dir = "rtl";
+          document.documentElement.dataset.locale = "fa";
+          document.documentElement.classList.add("locale-fa");
+        }
+      } catch (error) {
+        /* storage unavailable */
+      }
     </script>
   </head>
   <body>

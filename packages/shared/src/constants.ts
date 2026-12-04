@@ -23,6 +23,10 @@ export const API_PATHS = {
   progressReports: "/api/v1/progress/reports",
   orchestratorChat: "/api/v1/orchestrator/chat",
   settings: "/api/v1/settings",
+  presentationsParse: "/api/v1/presentations/parse",
+  connections: "/api/v1/connections",
+  connectionsTest: "/api/v1/connections/test",
+  connectionsTestAll: "/api/v1/connections/test-all",
 } as const;
 
 /** Absolute WebSocket URL for a backend path, derived from the HTTP base URL. */

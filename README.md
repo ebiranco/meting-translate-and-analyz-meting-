@@ -171,9 +171,11 @@ row, so it is safe to run while Teams/Zoom is already open.
 
 ### 📜 Teleprompter — stay on script
 
-Switch to **Teleprompter**, paste or load your script, and start speaking. VoxLink follows along
-with fuzzy matching, highlights the current line, dims what you have already said and shows a time
-budget so you know when to speed up or trim.
+Switch to **Teleprompter**, paste your script or upload a **PDF, Word (.docx), Markdown or TXT**
+deck, and start speaking. VoxLink splits the document into sections with individual time budgets,
+follows along with fuzzy matching, highlights the current section, dims what you have already
+said and warns when you fall behind. Bullet points from the source become key-point reminders,
+and any point you have not covered yet is surfaced in the floating widget.
 
 ### 🧭 In-App Orchestrator — chat with the project
 
@@ -189,6 +191,21 @@ Open **Live**, press start and speak. Partial transcripts appear immediately, fi
 translated and spoken, and the two-pane layout keeps the caption stream readable while the
 settings pane collapses on narrow screens. When the meeting ends, generate the bilingual report
 from the **Report** view.
+
+### Floating widget - subtitles over any call
+
+Press the picture-in-picture button in the header. In the desktop build this opens a frameless,
+transparent, always-on-top window that mirrors the latest translated line, the current
+teleprompter section and the next key point. Drag it by its title bar; it stays above Zoom, Meet
+or Teams. In a plain browser the same view opens as a popup preview.
+
+### Bilingual interface and local/cloud modes
+
+The globe button switches the whole interface between English (LTR) and Persian (RTL), with the
+Vazirmatn typeface and a mirrored layout. The **Modes** tab chooses where each capability runs
+(local CPU or a configured cloud API); the header badge follows those switches. Mode choices are
+persisted; key material is not - keys live in the process environment and are used only for
+connection tests.
 
 ---
 
@@ -295,6 +312,10 @@ The API is versioned under `/api/v1`, binds to `127.0.0.1` only and requires no 
 | `GET` / `PUT` | `/api/v1/progress` | Build phase, percentage and audit trail |
 | `GET` | `/api/v1/progress/reports` | Recent progress reports, newest first |
 | `POST` | `/api/v1/orchestrator/chat` | Local orchestrator chat (reads/writes progress) |
+| `POST` | `/api/v1/presentations/parse` | Parse a PDF/DOCX/Markdown/TXT deck into timed sections |
+| `GET` | `/api/v1/connections` | Cloud credential status per capability (never the secret) |
+| `POST` | `/api/v1/connections/test` | Probe one cloud provider with a read-only request |
+| `POST` | `/api/v1/connections/test-all` | Probe every configured provider |
 
 Adapters register at startup. A missing engine, model weight or cloud credential marks that
 adapter unavailable — it never prevents the API from serving.

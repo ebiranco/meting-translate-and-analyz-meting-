@@ -33,6 +33,7 @@ import {
   fetchAudioDevices,
 } from "@/lib/api";
 import { startPcmCapture, type PcmCapture } from "@/lib/audio-capture";
+import { publishWidget } from "@/lib/widget-bus";
 
 export interface LiveSessionState {
   devices: AudioDevicesResponse | null;
@@ -363,6 +364,19 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
         .join(" "),
     [segments],
   );
+
+  // Mirror the latest finished line to the floating widget. The widget has its
+  // own window and React tree, so this bus is the only shared state.
+  useEffect(() => {
+    const lastFinal = [...segments].reverse().find((segment) => segment.isFinal);
+    publishWidget({
+      liveText: lastFinal?.text ?? "",
+      translation: lastFinal ? (translations[lastFinal.id] ?? "") : "",
+      sourceLanguage: lastFinal?.language ?? sourceLanguage,
+      targetLanguage,
+      recording,
+    });
+  }, [recording, segments, sourceLanguage, targetLanguage, translations]);
 
   // Browser endpoints drive capture/playback; the WASAPI list stays available
   // for loopback hints and the VoiceMeeter check.

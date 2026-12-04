@@ -28,6 +28,7 @@ import {
 } from "@/lib/api";
 import { startPcmRecording, type PcmRecording } from "@/lib/audio-capture";
 import { playPcm16, type PlaybackHandle } from "@/lib/audio-playback";
+import { useI18n } from "@/lib/i18n";
 
 type RecordingKind = "mic" | "stt";
 
@@ -69,6 +70,7 @@ function StatusTile({
  * synthesis all run without creating a meeting session.
  */
 export function DiagnosticsPanel() {
+  const { t } = useI18n();
   const {
     inputs,
     outputs,
@@ -335,13 +337,13 @@ export function DiagnosticsPanel() {
         <div className="min-w-0">
           <h1 className="flex items-center gap-2 text-base font-semibold tracking-tight">
             <Stethoscope className="size-4" aria-hidden="true" />
-            Diagnostics
+            {t("diag.title")}
             <Badge variant={status?.sttAvailable || status?.ttsAvailable ? "success" : "outline"}>
               Pre-flight
             </Badge>
           </h1>
           <p className="text-muted-foreground mt-0.5 text-xs">
-            Verify microphone, speech-to-text and voice output without starting a meeting.
+            {t("diag.subtitle")}
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={() => void loadStatus()} disabled={statusLoading}>

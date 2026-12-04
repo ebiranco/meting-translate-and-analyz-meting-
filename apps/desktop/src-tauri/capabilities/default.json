@@ -1,7 +1,14 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Default capability set for the VoxLink main window.",
-  "windows": ["main"],
-  "permissions": ["core:default"]
+  "description": "Default capability set for the VoxLink main and floating widget windows.",
+  "windows": ["main", "widget"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-close",
+    "core:window:allow-minimize",
+    "core:window:allow-set-always-on-top",
+    "core:window:allow-set-ignore-cursor-events"
+  ]
 }

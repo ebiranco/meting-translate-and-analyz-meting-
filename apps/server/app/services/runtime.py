@@ -12,10 +12,13 @@ from collections.abc import Mapping
 
 from app.adapters.tts.service import HybridTtsService
 from app.core.config import Settings
-from app.domain.models import SettingsView
+from app.domain.models import ConnectionState, ServiceMode, ServiceModes, SettingsView
 from app.services import orchestrator
+from app.services.connections import connection_states
 
-SETTING_KEYS = frozenset({"tts_mode", "tts_voice"})
+SETTING_KEYS = frozenset(
+    {"tts_mode", "tts_voice", "stt_mode", "translation_mode", "cloning_mode"}
+)
 
 
 class RuntimeSettings:
@@ -54,7 +57,28 @@ class RuntimeSettings:
             tts_loaded=loaded,
             translator_engine=self.translator_engine,
             overrides=self.overrides(),
+            modes=self.modes(),
+            connections=self.connections(),
         )
+
+    def modes(self) -> ServiceModes:
+        """Current local/cloud selection, with local as the safe default."""
+        overrides = self._overrides
+
+        def pick(key: str) -> ServiceMode:
+            return ServiceMode.CLOUD if overrides.get(key) == "cloud" else ServiceMode.LOCAL
+
+        tts_override = overrides.get("tts_mode", self.tts_mode())
+        tts_mode = ServiceMode.CLOUD if tts_override == "cloud-clone" else ServiceMode.LOCAL
+        return ServiceModes(
+            stt=pick("stt_mode"),
+            translation=pick("translation_mode"),
+            tts=tts_mode,
+            cloning=pick("cloning_mode"),
+        )
+
+    def connections(self) -> list[ConnectionState]:
+        return connection_states(self.settings)
 
     # -- writes --------------------------------------------------------
     def apply_from_db(self) -> list[str]:

@@ -9,15 +9,11 @@ import { Teleprompter } from "@/features/teleprompter/Teleprompter";
 import { TranslationPane } from "@/features/translation/TranslationPane";
 import { useHealth } from "@/hooks/use-health";
 import { LiveSessionProvider, useLiveSession } from "@/hooks/use-live-session";
+import { useServiceModes } from "@/hooks/use-service-modes";
 import { useTheme } from "@/hooks/use-theme";
+import { useI18n } from "@/lib/i18n";
 
-function Workspace({
-  view,
-  onOpenReport,
-}: {
-  view: AppView;
-  onOpenReport: () => void;
-}) {
+function Workspace({ view, onOpenReport }: { view: AppView; onOpenReport: () => void }) {
   if (view === "teleprompter") {
     return <TeleprompterView />;
   }
@@ -32,13 +28,13 @@ function Workspace({
 
 function TeleprompterView() {
   const { liveText } = useLiveSession();
+  const { t } = useI18n();
   return (
-    <section className="flex min-h-0 min-w-0 flex-1 flex-col p-4">
+    <section className="enter-up flex min-h-0 min-w-0 flex-1 flex-col p-4 sm:p-5">
       <div className="mb-3">
-        <h1 className="text-base font-semibold tracking-tight">Teleprompter</h1>
-        <p className="text-muted-foreground text-xs">
-          Paste or upload a script. It follows the live transcript and warns when you drift
-          off the time budget.
+        <h1 className="text-gradient text-lg font-semibold tracking-tight">{t("tele.title")}</h1>
+        <p className="text-muted-foreground mt-0.5 max-w-2xl text-xs leading-relaxed">
+          {t("tele.subtitle")}
         </p>
       </div>
       <Teleprompter liveText={liveText} className="min-h-0 flex-1" />
@@ -49,7 +45,10 @@ function TeleprompterView() {
 export default function App() {
   const health = useHealth();
   const { theme, toggle } = useTheme();
+  const { t } = useI18n();
+  const modes = useServiceModes();
   const [orchestratorOpen, setOrchestratorOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [view, setView] = useState<AppView>("live");
 
   return (
@@ -61,18 +60,31 @@ export default function App() {
         theme={theme}
         onToggleTheme={toggle}
         onOpenOrchestrator={() => setOrchestratorOpen(true)}
+        onOpenSettings={() => setSettingsOpen(true)}
+        modes={modes}
       >
-        <div className="grid h-full min-h-0 w-full grid-cols-1 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid h-full min-h-0 w-full grid-cols-1 xl:grid-cols-[minmax(0,1fr)_400px]">
           <div className="flex min-h-0 min-w-0 flex-col">
             <Workspace view={view} onOpenReport={() => setView("report")} />
           </div>
-          <SettingsPane health={health} />
+          <SettingsPane
+            health={health}
+            open={settingsOpen}
+            onClose={() => setSettingsOpen(false)}
+          />
         </div>
       </AppShell>
-      <OrchestratorPanel
-        open={orchestratorOpen}
-        onClose={() => setOrchestratorOpen(false)}
-      />
+
+      {settingsOpen ? (
+        <button
+          type="button"
+          aria-label={t("action.close")}
+          onClick={() => setSettingsOpen(false)}
+          className="fixed inset-0 z-30 bg-slate-950/45 backdrop-blur-sm xl:hidden"
+        />
+      ) : null}
+
+      <OrchestratorPanel open={orchestratorOpen} onClose={() => setOrchestratorOpen(false)} />
     </LiveSessionProvider>
   );
 }

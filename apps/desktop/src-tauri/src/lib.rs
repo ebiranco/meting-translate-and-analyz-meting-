@@ -1,6 +1,6 @@
 use serde::Serialize;
 use std::sync::Mutex;
-use tauri::{Manager, RunEvent};
+use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
 
@@ -29,6 +29,55 @@ fn app_info() -> AppInfo {
         arch: std::env::consts::ARCH,
         backend: "http://127.0.0.1:8000",
     }
+}
+
+/// Open or close the frameless, always-on-top call widget.
+///
+/// The widget is a separate `WebviewWindow` that renders `index.html?widget=1`.
+/// Keeping it transparent and decoration-free is what lets it float over Zoom,
+/// Meet or Teams without a title bar. It is created lazily so a user who never
+/// opens it pays nothing at startup.
+#[tauri::command]
+fn toggle_widget(app: tauri::AppHandle, open: bool) -> Result<(), String> {
+    if let Some(window) = app.get_webview_window("widget") {
+        if open {
+            window.show().map_err(|error| error.to_string())?;
+            window.set_focus().map_err(|error| error.to_string())?;
+        } else {
+            window.close().map_err(|error| error.to_string())?;
+        }
+        return Ok(());
+    }
+
+    if !open {
+        return Ok(());
+    }
+
+    let mut builder = WebviewWindowBuilder::new(
+        &app,
+        "widget",
+        WebviewUrl::App("index.html?widget=1".into()),
+    )
+    .title("VoxLink Widget")
+    .inner_size(440.0, 260.0)
+    .min_inner_size(320.0, 180.0)
+    .transparent(true)
+    .decorations(false)
+    .always_on_top(true)
+    .skip_taskbar(true)
+    .resizable(true)
+    .visible(true)
+    .position(60.0, 60.0);
+
+    // A drop shadow would paint an opaque rectangle around a transparent
+    // window on Windows and macOS.
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    {
+        builder = builder.shadow(false);
+    }
+
+    builder.build().map_err(|error| error.to_string())?;
+    Ok(())
 }
 
 /// Start the bundled backend. A missing sidecar is non-fatal: `tauri dev`
@@ -68,7 +117,7 @@ fn spawn_backend(app: &tauri::AppHandle) {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
-        .invoke_handler(tauri::generate_handler![app_info])
+        .invoke_handler(tauri::generate_handler![app_info, toggle_widget])
         .setup(|app| {
             spawn_backend(&app.handle());
             Ok(())

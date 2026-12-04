@@ -215,6 +215,57 @@ app/api/routes/orchestrator.py  ──►  app/services/orchestrator.py
 - TTS mode and voice are written to `setting_overrides`; adapters read them when they load in a
   later phase. Nothing here sends audio or text off-device.
 
+## Desktop widget window
+
+`apps/web` renders two surfaces from one bundle:
+
+- `index.html` - the main workspace, requested by the `main` window.
+- `index.html?widget=1` - a transparent, frameless, always-on-top `widget` window that floats over
+  a video call.
+
+`toggle_widget` in `apps/desktop/src-tauri/src/lib.rs` builds the window lazily with
+`WebviewWindowBuilder` (`transparent`, `decorations(false)`, `always_on_top`, `skip_taskbar`,
+`shadow(false)`) and closes it on request. The capabilities file grants both windows the drag,
+close, minimize and always-on-top permissions.
+
+The two WebViews do not share React state. The main window publishes a compact snapshot
+(`lib/widget-bus.ts`) over `BroadcastChannel` with a `localStorage` fallback; the widget subscribes
+to it. No engine, audio or API logic lives in the widget - it is a renderer only.
+
+## Bilingual interface (EN / FA)
+
+`lib/i18n.tsx` owns a flat dictionary (`en`, `fa`), the document direction and the locale
+persistence. Setting the locale writes `lang`, `dir` and `data-locale` on `<html>`, so layout
+mirroring happens through CSS logical properties instead of per-component RTL branches. Fonts are
+bundled (`@fontsource-variable/inter`, `@fontsource-variable/vazirmatn`) so both languages render
+offline. `src/index.css` contains the Liquid Glass 2.0 tokens, glass layers, depth utilities and the
+single motion curve used across the app.
+
+## Presentation parsing
+
+`POST /api/v1/presentations/parse` accepts a multipart file up to 12 MB (`.pdf`, `.docx`, `.md`,
+`.txt`). `app/services/presentations.py` extracts blocks (`pypdf` per page, `python-docx` styles,
+a hand-written Markdown parser, paragraph fallback), groups them into sections, turns bullets into
+key points and assigns a 150 wpm budget with cumulative `start_seconds`. The upload is held in
+memory and never written to disk. Parsing runs in a worker thread; corrupt or password-protected
+files return a 400 instead of a 500.
+
+## Cloud connection probes
+
+`GET /api/v1/connections` reports which capability has credentials (never the secret).
+`POST /api/v1/connections/test` and `/test-all` issue one read-only request per provider
+(`/user`, `/models`, `/voices/list`, `/usage`, `/languages`) with an 8 second timeout. The httpx
+client is created through an injectable factory so tests use a fake transport. Failures are normal
+result payloads; keys are redacted from every message.
+
+## Local / cloud modes
+
+`setting_overrides` persists `stt_mode`, `translation_mode`, `tts_mode` and `cloning_mode`.
+`RuntimeSettings.modes()` maps them to the `ServiceModes` payload shown in the header badge.
+Live translation uses the cloud adapter only when the mode is `cloud` **and** the adapter reports
+configured credentials; otherwise the local engine stays in charge. Cloud STT has no adapter yet,
+so its switch is disabled in the UI rather than silently ignored.
+
 ## Configuration
 
 All settings use the `VOXLINK_` environment prefix and load from `apps/server/.env`:
@@ -230,6 +281,15 @@ All settings use the `VOXLINK_` environment prefix and load from `apps/server/.e
 | `VOXLINK_PIPER_VOICE` | `en_US-amy-low` | local voice id |
 | `VOXLINK_TTS_MODE` | `local` | `local` or `cloud-clone` |
 | `VOXLINK_CLOUD_TTS_*` | empty | opt-in cloud credentials |
+| `VOXLINK_CLOUD_STT_PROVIDER` | `local` | reserved; no cloud STT adapter yet |
+| `VOXLINK_CLOUD_TTS_PROVIDER` | `elevenlabs` | provider used for the TTS badge and probe |
+| `VOXLINK_CLOUD_CLONE_PROVIDER` | `elevenlabs` | provider used for voice cloning |
+| `VOXLINK_CLOUD_TRANSLATION_PROVIDER` | `openai` | provider used for the translation probe |
+| `VOXLINK_ELEVENLABS_API_KEY` | empty | ElevenLabs credential |
+| `VOXLINK_OPENAI_API_KEY` | empty | OpenAI / OpenAI-compatible credential |
+| `VOXLINK_DEEPL_API_KEY` | empty | DeepL credential |
+| `VOXLINK_GOOGLE_TRANSLATE_API_KEY` | empty | Google Translate credential |
+| `VOXLINK_AZURE_SPEECH_KEY` / `_REGION` | empty | Azure Speech credential |
 | `VOXLINK_DATABASE_URL` | `sqlite:///./voxlink.db` | relative to data dir |
 
 ## Security & privacy
@@ -239,6 +299,9 @@ All settings use the `VOXLINK_` environment prefix and load from `apps/server/.e
 - No telemetry, analytics or crash reporting.
 - Secrets only in `.env`; never committed or logged.
 - Cloud TTS is the only intentional egress point and is disabled by default.
+- Cloud connection tests send a read-only request with the supplied key; the key is never
+  persisted, logged or echoed back. Provider keys are read from the environment only.
+- A remote presentation file is parsed in memory and discarded; nothing is written to `data/`.
 - CSP in `tauri.conf.json` restricts connections to `self` plus `127.0.0.1:8000`.
 
 ## Testing strategy
