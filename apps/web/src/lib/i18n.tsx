@@ -405,7 +405,7 @@ const FA: Record<MessageKey, string> = {
   "settings.widget.hint": "تغییرات بی‌درنگ روی ویجت شناور اعمال و روی این دستگاه ذخیره می‌شوند.",
   "settings.language.source": "زبان مبدا",
   "settings.language.target": "زبان مقصد",
-  "settings.language.sourceHint": "زدمانی که شما صحبت می‌کنید؛ برای رونویسی استفاده می‌شود.",
+  "settings.language.sourceHint": "زبانی که شما صحبت می‌کنید؛ برای رونویسی استفاده می‌شود.",
   "settings.language.targetHint": "زبانی که طرف دیگر می‌شنود.",
   "settings.mix.title": "مخلوط صدا",
   "settings.mix.myEars": "گوش من (چه چیزی می‌شنوم)",
