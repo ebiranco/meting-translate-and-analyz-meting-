@@ -56,8 +56,8 @@ function StatusTile({
         <TriangleAlert className="text-warning mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
       )}
       <div className="min-w-0">
-        <p className="text-[11px] font-medium">{label}</p>
-        <p className="text-muted-foreground truncate text-[10px]" title={detail}>
+        <p className="text-sm font-medium">{label}</p>
+        <p className="text-muted-foreground truncate text-xs" title={detail}>
           {detail}
         </p>
       </div>
@@ -398,7 +398,7 @@ export function DiagnosticsPanel() {
         {error ? (
           <p
             role="alert"
-            className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-[11px]"
+            className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm"
           >
             {error}
           </p>
@@ -416,7 +416,7 @@ export function DiagnosticsPanel() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 px-4">
-              <p className="text-muted-foreground text-[11px] leading-snug">
+              <p className="text-muted-foreground text-sm leading-snug">
                 Records {inputName} for three seconds, then plays it back through {outputName}.
               </p>
               <Button
@@ -430,7 +430,7 @@ export function DiagnosticsPanel() {
                 {recordingKind === "mic" ? "Stop & play" : "Record 3 seconds"}
               </Button>
               {recordingLabel ? (
-                <p className="text-muted-foreground font-mono text-[10px]">{recordingLabel}</p>
+                <p className="text-muted-foreground font-mono text-xs">{recordingLabel}</p>
               ) : null}
               <LevelMeter
                 level={level}
@@ -438,7 +438,7 @@ export function DiagnosticsPanel() {
                 active={recordingKind === "mic" || micPlaying}
                 idleLabel="Idle"
               />
-              {micNote ? <p className="text-muted-foreground text-[11px]">{micNote}</p> : null}
+              {micNote ? <p className="text-muted-foreground text-sm">{micNote}</p> : null}
             </CardContent>
           </Card>
 
@@ -453,7 +453,7 @@ export function DiagnosticsPanel() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 px-4">
-              <p className="text-muted-foreground text-[11px] leading-snug">
+              <p className="text-muted-foreground text-sm leading-snug">
                 Record a short phrase and send the PCM16 buffer to the active STT adapter. No
                 session or database row is created.
               </p>
@@ -473,13 +473,13 @@ export function DiagnosticsPanel() {
                     : "Record & transcribe"}
               </Button>
               {recordingLabel ? (
-                <p className="text-muted-foreground font-mono text-[10px]">{recordingLabel}</p>
+                <p className="text-muted-foreground font-mono text-xs">{recordingLabel}</p>
               ) : null}
               {sttResult ? (
                 <div className="border-border/60 bg-background/40 space-y-1.5 rounded-md border px-3 py-2">
                   <div className="flex items-center gap-1.5">
                     <Badge variant="outline">{sttResult.language}</Badge>
-                    <span className="text-muted-foreground font-mono text-[10px]">
+                    <span className="text-muted-foreground font-mono text-xs">
                       {sttResult.adapter} · {sttResult.durationMs} ms · {sttResult.latencyMs} ms
                     </span>
                   </div>
@@ -526,12 +526,12 @@ export function DiagnosticsPanel() {
                   )}
                   {ttsBusy ? "Synthesizing…" : ttsPlaying ? "Stop voice" : "Synthesize & play"}
                 </Button>
-                <span className="text-muted-foreground text-[11px]">
+                <span className="text-muted-foreground text-sm">
                   Output: {outputName} · volume {Math.round(mix.translated * 100)}%
                 </span>
               </div>
               <LevelMeter level={level} label="Voice output" active={ttsPlaying} idleLabel="Idle" />
-              {ttsNote ? <p className="text-muted-foreground text-[11px]">{ttsNote}</p> : null}
+              {ttsNote ? <p className="text-muted-foreground text-sm">{ttsNote}</p> : null}
             </CardContent>
           </Card>
         </div>

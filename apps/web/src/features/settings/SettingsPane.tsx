@@ -131,8 +131,8 @@ function SettingRow({
   return (
     <div className="flex items-center justify-between gap-4">
       <div className="min-w-0">
-        <p className="text-[13px] font-medium">{label}</p>
-        <p className="text-muted-foreground text-[11px] leading-snug">{description}</p>
+        <p className="text-sm font-medium">{label}</p>
+        <p className="text-muted-foreground text-sm leading-snug">{description}</p>
       </div>
       {control}
     </div>
@@ -180,7 +180,7 @@ function ModeSwitch({
             onClick={() => onChange(mode)}
             title={disabled ? undefined : mode === "local" ? localLabel : cloudLabel}
             className={cn(
-              "relative z-10 flex items-center justify-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-colors",
+              "relative z-10 flex items-center justify-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors",
               active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
               disabled && "cursor-not-allowed opacity-40",
             )}
@@ -375,7 +375,7 @@ export function SettingsPane({
             <h2 className="text-gradient text-sm font-semibold tracking-tight">
               {t("settings.title")}
             </h2>
-            <p className="text-muted-foreground mt-0.5 text-[11px]">{t("settings.subtitle")}</p>
+            <p className="text-muted-foreground mt-0.5 text-sm">{t("settings.subtitle")}</p>
           </div>
           <div className="flex items-center gap-2">
             <Badge variant={saving ? "warning" : settings ? "success" : "outline"}>
@@ -492,7 +492,7 @@ export function SettingsPane({
                   }
                 />
               </div>
-              <div className="text-muted-foreground border-border/60 bg-background/40 flex items-start gap-2 rounded-xl border border-dashed px-3 py-2 text-[11px]">
+              <div className="text-muted-foreground border-border/60 bg-background/40 flex items-start gap-2 rounded-xl border border-dashed px-3 py-2 text-sm">
                 <HardDrive className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                 <span>{t("settings.modelsNote")}</span>
               </div>
@@ -500,7 +500,7 @@ export function SettingsPane({
 
             <TabsContent value="audio" className="space-y-4 pt-3">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-muted-foreground text-[11px]">
+                <p className="text-muted-foreground text-sm">
                   {t("live.inputsAvailable", { count: inputs.length })}
                 </p>
                 <Button
@@ -536,7 +536,7 @@ export function SettingsPane({
                     <PlugZap className="size-3.5 text-primary" aria-hidden="true" />
                     {t("settings.apiPanelTitle")}
                   </p>
-                  <p className="text-muted-foreground mt-0.5 text-[10px] leading-snug">
+                  <p className="text-muted-foreground mt-0.5 text-xs leading-snug">
                     {t("settings.apiPanelHint")}
                   </p>
                 </div>
@@ -560,13 +560,13 @@ export function SettingsPane({
                 return (
                   <Card key={key} className="glass gap-2 overflow-hidden border py-0">
                     <CardHeader className="border-border/40 flex flex-row items-center justify-between gap-2 border-b px-3.5 py-2.5">
-                      <CardTitle className="flex items-center gap-1.5 text-[11px] font-semibold">
+                      <CardTitle className="flex items-center gap-1.5 text-xs font-semibold">
                         <Icon className="text-primary size-3.5" aria-hidden="true" />
                         {t(titleKey)}
                       </CardTitle>
                       <span
                         className={cn(
-                          "flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-medium",
+                          "flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs font-medium",
                           state.status === "ok"
                             ? "border-success/30 bg-success/10 text-success"
                             : state.status === "error"
@@ -592,13 +592,13 @@ export function SettingsPane({
                     <CardContent className="space-y-2 px-3.5 py-3">
                       <div className="grid grid-cols-2 gap-2">
                         <label className="space-y-1">
-                          <span className="text-muted-foreground text-[10px] font-medium">
+                          <span className="text-muted-foreground text-xs font-medium">
                             {t("settings.provider")}
                           </span>
                           <select
                             value={form.provider}
                             onChange={(event) => updateForm(key, { provider: event.target.value })}
-                            className="border-input bg-background/60 focus-visible:ring-ring/40 h-8 w-full rounded-lg border px-2 text-[11px] outline-none focus-visible:ring-2"
+                            className="border-input bg-background/60 focus-visible:ring-ring/40 h-8 w-full rounded-lg border px-2 text-sm outline-none focus-visible:ring-2"
                           >
                             {PROVIDERS[key].map((provider) => (
                               <option key={provider.id} value={provider.id}>
@@ -608,19 +608,19 @@ export function SettingsPane({
                           </select>
                         </label>
                         <label className="space-y-1">
-                          <span className="text-muted-foreground text-[10px] font-medium">
+                          <span className="text-muted-foreground text-xs font-medium">
                             {t("settings.model")}
                           </span>
                           <input
                             value={form.model}
                             onChange={(event) => updateForm(key, { model: event.target.value })}
                             placeholder="default"
-                            className="border-input bg-background/60 focus-visible:ring-ring/40 h-8 w-full rounded-lg border px-2 font-mono text-[11px] outline-none focus-visible:ring-2"
+                            className="border-input bg-background/60 focus-visible:ring-ring/40 h-8 w-full rounded-lg border px-2 font-mono text-sm outline-none focus-visible:ring-2"
                           />
                         </label>
                       </div>
                       <label className="block space-y-1">
-                        <span className="text-muted-foreground flex items-center gap-1 text-[10px] font-medium">
+                        <span className="text-muted-foreground flex items-center gap-1 text-xs font-medium">
                           <LockKeyhole className="size-2.5" aria-hidden="true" />
                           {t("settings.apiKey")}
                         </span>
@@ -631,18 +631,18 @@ export function SettingsPane({
                           value={form.apiKey}
                           onChange={(event) => updateForm(key, { apiKey: event.target.value })}
                           placeholder={t("settings.keyPlaceholder")}
-                          className="border-input bg-background/60 focus-visible:ring-ring/40 h-8 w-full rounded-lg border px-2 font-mono text-[11px] outline-none focus-visible:ring-2"
+                          className="border-input bg-background/60 focus-visible:ring-ring/40 h-8 w-full rounded-lg border px-2 font-mono text-sm outline-none focus-visible:ring-2"
                         />
                       </label>
                       <label className="block space-y-1">
-                        <span className="text-muted-foreground text-[10px] font-medium">
+                        <span className="text-muted-foreground text-xs font-medium">
                           {t("settings.baseUrl")}
                         </span>
                         <input
                           value={form.baseUrl}
                           onChange={(event) => updateForm(key, { baseUrl: event.target.value })}
                           placeholder={t("settings.basePlaceholder")}
-                          className="border-input bg-background/60 focus-visible:ring-ring/40 h-8 w-full rounded-lg border px-2 font-mono text-[11px] outline-none focus-visible:ring-2"
+                          className="border-input bg-background/60 focus-visible:ring-ring/40 h-8 w-full rounded-lg border px-2 font-mono text-sm outline-none focus-visible:ring-2"
                         />
                       </label>
                       <div className="flex items-center justify-between gap-2 pt-0.5">
@@ -665,7 +665,7 @@ export function SettingsPane({
                         {state.detail ? (
                           <span
                             className={cn(
-                              "truncate text-[9px]",
+                              "truncate text-xs",
                               state.status === "error"
                                 ? "text-destructive"
                                 : "text-muted-foreground",
@@ -682,7 +682,7 @@ export function SettingsPane({
                   </Card>
                 );
               })}
-              <p className="text-muted-foreground flex items-center gap-1.5 text-[10px]">
+              <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
                 <LockKeyhole className="size-3" aria-hidden="true" />
                 {t("settings.savedLocally")}
               </p>
@@ -694,7 +694,7 @@ export function SettingsPane({
                   <CloudCog className="size-3.5 text-primary" aria-hidden="true" />
                   {t("settings.modeTitle")}
                 </p>
-                <p className="text-muted-foreground mt-0.5 text-[10px] leading-snug">
+                <p className="text-muted-foreground mt-0.5 text-xs leading-snug">
                   {t("settings.modeHint")}
                 </p>
               </div>
@@ -703,11 +703,11 @@ export function SettingsPane({
                 return (
                   <div key={key} className="glass rounded-xl border p-3">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 text-[12px] font-medium">
+                      <span className="flex items-center gap-1.5 text-sm font-medium">
                         <Icon className="text-muted-foreground size-3.5" aria-hidden="true" />
                         {t(labelKey)}
                       </span>
-                      <span className="text-muted-foreground font-mono text-[9px] uppercase">
+                      <span className="text-muted-foreground font-mono text-xs uppercase">
                         {modes[key]}
                       </span>
                     </div>
@@ -719,7 +719,7 @@ export function SettingsPane({
                       cloudLabel={t("mode.cloud")}
                     />
                     {disabledCloud ? (
-                      <p className="text-warning/90 mt-2 text-[9px] leading-snug">
+                      <p className="text-warning/90 mt-2 text-xs leading-snug">
                         {t("settings.cloudNotReady")}
                       </p>
                     ) : null}
@@ -727,11 +727,11 @@ export function SettingsPane({
                 );
               })}
               <div className="border-border/60 bg-background/40 rounded-xl border border-dashed px-3 py-2">
-                <p className="flex items-center gap-1.5 text-[10px] font-medium">
+                <p className="flex items-center gap-1.5 text-xs font-medium">
                   <Gauge className="size-3.5 text-primary" aria-hidden="true" />
                   {t("settings.testAllTitle")}
                 </p>
-                <p className="text-muted-foreground mt-0.5 text-[10px] leading-snug">
+                <p className="text-muted-foreground mt-0.5 text-xs leading-snug">
                   {t("settings.testAllHint")}
                 </p>
                 <Button
@@ -751,7 +751,7 @@ export function SettingsPane({
           {error ? (
             <p
               role="alert"
-              className="border-destructive/30 bg-destructive/10 text-destructive rounded-xl border px-3 py-2 text-[11px]"
+              className="border-destructive/30 bg-destructive/10 text-destructive rounded-xl border px-3 py-2 text-sm"
             >
               {error}
             </p>
@@ -773,10 +773,10 @@ export function SettingsPane({
               {ADAPTER_ROWS.map((row) => {
                 const count = inventory[row.key].length;
                 return (
-                  <div key={row.key} className="flex items-center gap-2 text-[11px]">
+                  <div key={row.key} className="flex items-center gap-2 text-sm">
                     <row.icon className="text-muted-foreground size-3.5" aria-hidden="true" />
                     <span className="text-muted-foreground flex-1">{row.label}</span>
-                    <span className="font-mono text-[10px]">{row.target}</span>
+                    <span className="font-mono text-xs">{row.target}</span>
                     <span
                       className={
                         count > 0
@@ -792,13 +792,13 @@ export function SettingsPane({
                   </div>
                 );
               })}
-              <p className="text-muted-foreground/70 border-border/60 border-t pt-2 text-[10px] leading-snug">
+              <p className="text-muted-foreground/70 border-border/60 border-t pt-2 text-xs leading-snug">
                 {t("settings.inventoryNote")}
               </p>
             </CardContent>
           </Card>
 
-          <div className="text-muted-foreground space-y-1 text-[10px]">
+          <div className="text-muted-foreground space-y-1 text-xs">
             <p className="flex items-center justify-between gap-2">
               <span>{t("settings.api")}</span>
               <span className="truncate font-mono">{API_BASE_URL}</span>
@@ -816,7 +816,7 @@ export function SettingsPane({
           </div>
         </div>
 
-        <footer className="border-border/60 text-muted-foreground border-t px-5 py-3 text-[10px]">
+        <footer className="border-border/60 text-muted-foreground border-t px-5 py-3 text-xs">
           faster-whisper · local MT · Piper · WASAPI routing — all on CPU.
         </footer>
       </aside>

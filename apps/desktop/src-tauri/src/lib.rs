@@ -34,9 +34,11 @@ fn app_info() -> AppInfo {
 /// Open or close the frameless, always-on-top call widget.
 ///
 /// The widget is a separate `WebviewWindow` that renders `index.html?widget=1`.
-/// Keeping it transparent and decoration-free is what lets it float over Zoom,
-/// Meet or Teams without a title bar. It is created lazily so a user who never
-/// opens it pays nothing at startup.
+/// It is a slim top-center overlay banner (like a dynamic notch) that displays
+/// live subtitles and teleprompter text so the user can read while looking at
+/// the camera. Keeping it transparent, decoration-free and always-on-top lets it
+/// float over Zoom, Meet or Teams without a title bar. It is created lazily so
+/// a user who never opens it pays nothing at startup.
 #[tauri::command]
 fn toggle_widget(app: tauri::AppHandle, open: bool) -> Result<(), String> {
     if let Some(window) = app.get_webview_window("widget") {
@@ -59,15 +61,19 @@ fn toggle_widget(app: tauri::AppHandle, open: bool) -> Result<(), String> {
         WebviewUrl::App("index.html?widget=1".into()),
     )
     .title("VoxLink Widget")
-    .inner_size(440.0, 260.0)
-    .min_inner_size(320.0, 180.0)
+    // Slim banner: wide and short, positioned at the top of the screen.
+    .inner_size(900.0, 96.0)
+    .min_inner_size(500.0, 64.0)
+    .max_inner_size(1600.0, 140.0)
     .transparent(true)
     .decorations(false)
     .always_on_top(true)
     .skip_taskbar(true)
-    .resizable(true)
+    .resizable(false)
     .visible(true)
-    .position(60.0, 60.0);
+    // Top-center: start near the top edge, horizontally centered for typical
+    // desktop widths. The widget's own CSS centers content within.
+    .position(150.0, 8.0);
 
     // A drop shadow would paint an opaque rectangle around a transparent
     // window on Windows and macOS.

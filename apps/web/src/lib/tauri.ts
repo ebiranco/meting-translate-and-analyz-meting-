@@ -22,10 +22,10 @@ export async function setWidgetWindow(open: boolean): Promise<boolean> {
 
   if (!open) return false;
 
-  const width = 460;
-  const height = 300;
-  const left = Math.max(0, window.screenX + window.outerWidth - width - 32);
-  const top = Math.max(0, window.screenY + 72);
+  const width = 520;
+  const height = 140;
+  const left = Math.max(0, (window.screen.width - width) / 2);
+  const top = Math.max(0, window.screenY + 24);
   window.open(
     "?widget=1",
     "voxlink-widget",

@@ -31,6 +31,44 @@ _VOICE_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Language names accepted by the orchestrator, mapped to BCP-47 tags.
+_LANGUAGE_NAMES = {
+    "english": "en",
+    "persian": "fa",
+    "farsi": "fa",
+    "spanish": "es",
+    "french": "fr",
+    "german": "de",
+    "portuguese": "pt",
+    "arabic": "ar",
+    "chinese": "zh",
+    "japanese": "ja",
+    "korean": "ko",
+    "hindi": "hi",
+    "auto": "auto",
+}
+
+_SOURCE_LANG_RE = re.compile(
+    r"\bset\s+(?:the\s+)?source\s+language\s+(?:to|=)\s+([a-zA-Z]+(?:\s+[a-zA-Z]+)*)",
+    re.IGNORECASE,
+)
+_TARGET_LANG_RE = re.compile(
+    r"\bset\s+(?:the\s+)?target\s+language\s+(?:to|=)\s+([a-zA-Z]+(?:\s+[a-zA-Z]+)*)",
+    re.IGNORECASE,
+)
+_MIX_RE = re.compile(
+    r"\bset\s+(my\s+|their\s+)?(translated|original|cloned)\s+(?:voice\s+)?volume\s+(?:to|=)\s+(\d{1,3})\s*%",
+    re.IGNORECASE,
+)
+_MIX_KEYS = {
+    ("my", "translated"): "mix_my_translated",
+    ("my", "original"): "mix_my_original",
+    ("their", "cloned"): "mix_their_cloned",
+    ("their", "original"): "mix_their_original",
+}
+
+_BCP47_RE = re.compile(r"^(?:auto|[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*)$")
+
 _HELP = (
     "I am the local VoxLink orchestrator. I can:\n"
     '• give a progress report — try "Give me a progress report"\n'
@@ -38,6 +76,8 @@ _HELP = (
     '• set completion — "Set progress to 60%"\n'
     '• change the voice — "Change the TTS voice to en_US-amy-medium"\n'
     '• switch TTS mode — "Use cloud clone" or "Use local Piper"\n'
+    '• set a language — "Set source language to Persian" or "Set target language to en"\n'
+    '• set a mix volume — "Set translated voice volume to 80%"\n'
     "I only read and write the local SQLite database; nothing leaves this machine."
 )
 
@@ -198,6 +238,54 @@ def chat(message: str) -> OrchestratorChatResponse:
             ),
             intent="set_tts_voice",
             progress=get_progress(),
+        )
+
+    source_match = _SOURCE_LANG_RE.search(text)
+    target_match = _TARGET_LANG_RE.search(text)
+    lang_match = source_match or target_match
+    if lang_match:
+        side = "source" if lang_match is source_match else "target"
+        raw = lang_match.group(1).strip().lower()
+        key = f"{side}_language"
+        tag = _LANGUAGE_NAMES.get(raw, raw)
+        if not _BCP47_RE.fullmatch(tag):
+            return OrchestratorChatResponse(
+                reply=(
+                    f"I don't recognise the language '{raw}'. "
+                    "Use a BCP-47 tag such as 'en', 'pt-BR' or 'fa'."
+                ),
+                intent="unknown",
+                progress=get_progress(),
+            )
+        _set_override(key, tag)
+        return OrchestratorChatResponse(
+            reply=f"{side.capitalize()} language set to {tag}.",
+            intent=f"set_{side}_language",
+            progress=get_progress(),
+            actions=[f"{key}={tag}"],
+        )
+
+    mix_match = _MIX_RE.search(text)
+    if mix_match:
+        side_word = (mix_match.group(1) or "my ").strip()  # "my" or "their"
+        kind = mix_match.group(2)  # "translated" | "original" | "cloned"
+        percent = min(100, max(0, int(mix_match.group(3)))) / 100.0
+        key = _MIX_KEYS.get((side_word, kind))
+        if key is None:
+            return OrchestratorChatResponse(
+                reply=(
+                    "I can set 'my translated/original voice volume' or "
+                    "'their cloned/original voice volume' to a percentage."
+                ),
+                intent="unknown",
+                progress=get_progress(),
+            )
+        _set_override(key, str(percent))
+        return OrchestratorChatResponse(
+            reply=f"{side_word} {kind} voice volume set to {int(percent * 100)}%.",
+            intent=f"set_{key}",
+            progress=get_progress(),
+            actions=[f"{key}={percent}"],
         )
 
     phase_match = _PHASE_RE.search(text)

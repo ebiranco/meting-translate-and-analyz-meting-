@@ -61,7 +61,7 @@ function ModeChip({
     <span
       title={`${label}: ${cloud ? "cloud" : "local"}`}
       className={cn(
-        "hidden items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-medium tracking-wide uppercase transition-colors lg:inline-flex",
+        "hidden items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs font-medium tracking-wide uppercase transition-colors lg:inline-flex",
         cloud
           ? "border-sky-400/25 bg-sky-400/10 text-sky-500 dark:text-sky-300"
           : "border-emerald-400/25 bg-emerald-400/10 text-emerald-600 dark:text-emerald-300",
@@ -134,7 +134,7 @@ export function AppShell({
                 {t("app.cpuLocal")}
               </Badge>
             </div>
-            <p className="text-muted-foreground hidden truncate text-[11px] sm:block">
+            <p className="text-muted-foreground hidden truncate text-sm sm:block">
               {t("app.tagline")}
             </p>
           </div>
@@ -154,7 +154,7 @@ export function AppShell({
                 onClick={() => onViewChange(item.key)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group relative flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium transition-all duration-300",
+                  "group relative flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-300",
                   active
                     ? "bg-gradient-to-b from-white/85 to-white/60 text-slate-900 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.35),inset_0_1px_0_white] dark:from-white/16 dark:to-white/5 dark:text-white dark:shadow-[0_2px_10px_-2px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.18)]"
                     : "text-muted-foreground hover:text-foreground hover:bg-white/40 dark:hover:bg-white/5",
@@ -194,7 +194,7 @@ export function AppShell({
             className="gap-1.5 px-2 font-semibold"
           >
             <Globe2 className="size-4" aria-hidden="true" />
-            <span className="text-[10px] tracking-wider">{locale === "fa" ? "FA" : "EN"}</span>
+            <span className="text-sm tracking-wider">{locale === "fa" ? "FA" : "EN"}</span>
           </Button>
           <Button
             variant={widgetOpen ? "secondary" : "ghost"}
@@ -256,7 +256,7 @@ export function AppShell({
               onClick={() => onViewChange(item.key)}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors",
+                "flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors",
                 active
                   ? "bg-primary/12 text-primary"
                   : "text-muted-foreground hover:text-foreground",
@@ -269,7 +269,7 @@ export function AppShell({
         })}
       </nav>
 
-      <main className="app-glow flex min-h-0 flex-1 overflow-hidden">{children}</main>
+      <main className="app-glow flex min-h-0 flex-1 overflow-hidden overflow-x-hidden">{children}</main>
 
       {widgetHint ? (
         <div

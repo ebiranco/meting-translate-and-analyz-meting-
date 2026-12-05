@@ -502,6 +502,12 @@ class SettingsView(WireModel):
     overrides: dict[str, str] = Field(default_factory=dict)
     modes: ServiceModes = Field(default_factory=ServiceModes)
     connections: list[ConnectionState] = Field(default_factory=list)
+    source_language: str = "auto"
+    target_language: str = "en"
+    mix_my_translated: float = Field(default=1.0, ge=0.0, le=1.0)
+    mix_my_original: float = Field(default=0.2, ge=0.0, le=1.0)
+    mix_their_cloned: float = Field(default=1.0, ge=0.0, le=1.0)
+    mix_their_original: float = Field(default=0.2, ge=0.0, le=1.0)
 
 
 class SettingUpdate(WireModel):

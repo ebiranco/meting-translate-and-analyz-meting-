@@ -8,6 +8,7 @@ pushes it into the running TTS service immediately, without a restart.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 
 from app.adapters.tts.service import HybridTtsService
@@ -17,7 +18,19 @@ from app.services import orchestrator
 from app.services.connections import connection_states
 
 SETTING_KEYS = frozenset(
-    {"tts_mode", "tts_voice", "stt_mode", "translation_mode", "cloning_mode"}
+    {
+        "tts_mode",
+        "tts_voice",
+        "stt_mode",
+        "translation_mode",
+        "cloning_mode",
+        "source_language",
+        "target_language",
+        "mix_my_translated",
+        "mix_my_original",
+        "mix_their_cloned",
+        "mix_their_original",
+    }
 )
 
 
@@ -51,12 +64,19 @@ class RuntimeSettings:
 
     def view(self) -> SettingsView:
         loaded = bool(self.tts.is_loaded) if self.tts is not None else False
+        overrides = self._overrides
         return SettingsView(
             tts_mode=self.tts_mode(),
             tts_voice=self.tts_voice(),
             tts_loaded=loaded,
             translator_engine=self.translator_engine,
             overrides=self.overrides(),
+            source_language=overrides.get("source_language", "auto"),
+            target_language=overrides.get("target_language", "en"),
+            mix_my_translated=_parse_mix(overrides.get("mix_my_translated"), 1.0),
+            mix_my_original=_parse_mix(overrides.get("mix_my_original"), 0.2),
+            mix_their_cloned=_parse_mix(overrides.get("mix_their_cloned"), 1.0),
+            mix_their_original=_parse_mix(overrides.get("mix_their_original"), 0.2),
             modes=self.modes(),
             connections=self.connections(),
         )
@@ -90,6 +110,24 @@ class RuntimeSettings:
         if self.tts is None:
             return []
         return self.tts.apply_overrides(self._overrides)
+
+
+def _parse_mix(value: str | None, default: float) -> float:
+    """Parse a persisted mix override, falling back to ``default`` when invalid.
+
+    Mix values live in overrides only; the TTS adapter ignores unknown keys, so
+    they never need to reach ``apply_overrides``. A value outside 0-1 is treated
+    as corrupt and replaced with the default.
+    """
+    if value is None:
+        return default
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        return default
+    if not math.isfinite(parsed) or parsed < 0.0 or parsed > 1.0:
+        return default
+    return parsed
 
 
 __all__ = ["RuntimeSettings", "SETTING_KEYS"]
