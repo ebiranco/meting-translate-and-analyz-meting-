@@ -66,6 +66,7 @@ it is tuned for short windows, `int8` inference and a strict CPU budget rather t
 | 🎙️ | **Voice cloning & text-to-speech** | Piper runs fully offline on CPU; cloud voice cloning is an explicit, per-session opt-in that falls back to Piper if unavailable. |
 | 🧭 | **In-App Orchestrator chat & progress tracking** | A deterministic local agent that reports status, moves the build phase, records completion and persists preferences — no cloud model, no network. |
 | 📜 | **Teleprompter with fuzzy matching** | Speak from a script while VoxLink tracks your position with fuzzy matching, highlights the next line and warns when you are running out of time. |
+| 🪟 | **Floating presentation widget** | A transparent, always-on-top companion over any call: translated subtitles, section countdown, key points and play/pause + prev/next controls that stay in sync with the teleprompter. |
 | 🧾 | **Bilingual post-meeting reports** | Transcripts, decisions and action items summarized into a readable report in both languages, stored in SQLite and exportable as Markdown. |
 | 🔊 | **Audio routing with VoiceMeeter / VB-Cable** | Device discovery, loopback capture, feedback-loop guards and a 48 kHz / Hands-Free check for AirPods and virtual cables. |
 
@@ -192,12 +193,25 @@ translated and spoken, and the two-pane layout keeps the caption stream readable
 settings pane collapses on narrow screens. When the meeting ends, generate the bilingual report
 from the **Report** view.
 
-### Floating widget - subtitles over any call
+### 🪟 Floating Widget (Meeting Companion)
 
-Press the picture-in-picture button in the header. In the desktop build this opens a frameless,
-transparent, always-on-top window that mirrors the latest translated line, the current
-teleprompter section and the next key point. Drag it by its title bar; it stays above Zoom, Meet
-or Teams. In a plain browser the same view opens as a popup preview.
+Press the **Floating widget** button in the header — the vivid gradient pill beside the status
+badge. In the desktop build it opens a frameless, transparent, always-on-top **presentation
+companion**; in a plain browser the same view opens as a popup preview (allow popups if prompted).
+
+| | Feature | What you get |
+|---|---|---|
+| 🎯 | **Top-center overlay** | Sits above Zoom, Meet or Teams so you can keep eye contact with the camera instead of reading a second monitor. |
+| 💬 | **Real-time translated subtitles** | Mirrors the latest translated line, with the original underneath, in the correct script direction (Persian/Arabic RTL included). |
+| ⏯️ | **Teleprompter controls on the widget** | Play/Pause the section timer and auto-scroll, and jump **Prev / Next topic** without switching back to the main window. The main teleprompter advances with you. |
+| ⏱️ | **Time budget and key points** | A prominent countdown for the current section (`1:35`) plus the key points you have not covered yet, so you always know what to say next. |
+| 🎛️ | **Customizable appearance** | **Settings → Widget**: font size (Small / Medium / Large), opacity 50–100 %, and toggles for the time budget and key points. Changes apply to the widget in real time and are stored per device. |
+| 🖱️ | **Drag to place** | Drag the header strip to move the window; it stays always-on-top above the call. |
+
+> [!NOTE]
+> The widget is a separate window, so it communicates over a small `BroadcastChannel` bus
+> (`apps/web/src/lib/widget-bus.ts`, `widget-prefs.ts`): snapshots travel one way and transport
+> intents (play/pause, prev/next) travel back. No audio or model state crosses that boundary.
 
 ### Bilingual interface and local/cloud modes
 
@@ -242,7 +256,8 @@ nothing but a native window and sidecar lifecycle.
 ├── packages/
 │   └── shared/             # Shared types, constants, adapter interfaces
 ├── docs/                   # Architecture, adapters, audio setup, hardware, roadmap
-├── scripts/                # run-app, setup, dev, check, sidecar, icons
+├── scripts/                # run-app, setup, dev, check, sidecar, icons, openvorld
+├── tools/                  # OpenVorld dev harness — gitignored, never bundled
 ├── .opencode/              # Project skills for AI agents (dev-only)
 ├── AGENTS.md               # Instructions for AI agents working in this repo
 └── README.md
@@ -280,6 +295,62 @@ No GPU, CUDA or Vulkan runtime is expected or used.
 which the Tauri shell starts automatically and stops on exit. Model weights are never embedded;
 point `VOXLINK_MODELS_DIR` at a folder next to the installed app. See
 [docs/PACKAGING.md](docs/PACKAGING.md).
+
+---
+
+## 🎮 OpenVorld (Development Harness)
+
+**OpenVorld** is a pixel-art visual harness used **strictly during development** to watch the AI
+agent crew work. It renders our multi-agent workflow as a little office: who is active, what task
+each agent is on, and which checkpoints have been cleared.
+
+> [!WARNING]
+> OpenVorld is a **development-only tool**. It is **never** included in the final production build
+> (EXE), never imported by `apps/` or `packages/`, and lives under `tools/` which is **gitignored**.
+> Shipping the app does not require it.
+
+**What it shows**
+
+- 👥 **Multi-agent workflows in real time** — the architect, frontend, backend, audio, QA and
+  translation agents working in parallel.
+- 📋 **Task assignments** — who owns which task and what is currently in progress.
+- 🏁 **Checkpoints** — phase milestones and completed work, so drift is obvious at a glance.
+
+### Installation & setup
+
+```bash
+# 1. Clone the harness next to the app (tools/ is gitignored)
+git clone https://github.com/DigitalDreams-Lab/OpenVorld.git tools/OpenVorld
+cd tools/OpenVorld
+npm install
+
+# 2. Launch the dashboard
+npm run dev
+
+# 3. Open the dashboard
+#    → http://127.0.0.1:5185  (engine: 127.0.0.1:4329)
+```
+
+Or, from the repository root, use the helper script which installs dependencies on first run and
+starts the same dev server:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/openvorld.ps1
+```
+
+### Let your AI assistant set it up
+
+Paste this into your coding agent (OpenCode, or similar) in a new project:
+
+> "Please clone `https://github.com/DigitalDreams-Lab/OpenVorld` into a `tools/OpenVorld`
+> directory, add `tools/` to `.gitignore`, run `npm install`, and launch the development server in
+> the background. Then, map our current AI agents to OpenVorld members so I can visualize their
+> progress."
+
+### Screenshots
+
+![OpenVorld Dashboard](https://raw.githubusercontent.com/DigitalDreams-Lab/OpenVorld/main/docs/screenshot-dashboard.png)
+![OpenVorld Agents](https://raw.githubusercontent.com/DigitalDreams-Lab/OpenVorld/main/docs/screenshot-agents.png)
 
 ---
 
