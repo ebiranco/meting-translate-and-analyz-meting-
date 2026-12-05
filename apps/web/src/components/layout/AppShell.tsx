@@ -129,7 +129,7 @@ export function AppShell({
               <span className="aurora-text text-[15px] font-semibold tracking-tight">
                 {t("app.name")}
               </span>
-              <Badge variant="outline" className="hidden px-1.5 py-0 text-[9px] sm:inline-flex">
+              <Badge variant="outline" className="hidden px-1.5 py-0 text-xs sm:inline-flex">
                 <Cpu className="size-2.5" aria-hidden="true" />
                 {t("app.cpuLocal")}
               </Badge>

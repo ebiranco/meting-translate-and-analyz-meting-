@@ -217,6 +217,38 @@ function ModeSwitch({
   );
 }
 
+type MixSliderProps = {
+  label: string;
+  hint: string;
+  value: number;
+  onChange: (value: number) => void;
+  disabled?: boolean;
+};
+
+function MixSlider({ label, hint, value, onChange, disabled }: MixSliderProps) {
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-medium">{label}</span>
+        <span className="font-mono text-xs text-muted-foreground">{value}%</span>
+      </div>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        step="5"
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        disabled={disabled}
+        className={cn(
+          "w-full h-1.5 bg-muted/40 rounded-lg appearance-none cursor-pointer accent-primary disabled:opacity-50 disabled:cursor-not-allowed",
+        )}
+      />
+      {hint ? <p className="text-muted-foreground text-xs leading-snug">{hint}</p> : null}
+    </div>
+  );
+}
+
 export function SettingsPane({
   health,
   open = false,
@@ -331,6 +363,27 @@ export function SettingsPane({
       const key = service === "tts" ? "tts_mode" : `${service}_mode`;
       const value = service === "tts" ? (mode === "cloud" ? "cloud-clone" : "local") : mode;
       void applySetting(key, value);
+    },
+    [applySetting],
+  );
+
+  const handleLanguage = useCallback(
+    async (key: "source_language" | "target_language", value: string) => {
+      await applySetting(key, value);
+      if (key === "source_language") {
+        setSourceLanguageState(value);
+        void setSourceLanguage(value);
+      } else {
+        setTargetLanguageState(value);
+        void setTargetLanguage(value);
+      }
+    },
+    [applySetting, setSourceLanguage, setTargetLanguage],
+  );
+
+  const handleMix = useCallback(
+    async (key: string, value: number) => {
+      await applySetting(key, String(value / 100));
     },
     [applySetting],
   );
@@ -455,11 +508,12 @@ export function SettingsPane({
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
           <Tabs defaultValue="general">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-5">
               <TabsTrigger value="general">{t("settings.tab.general")}</TabsTrigger>
               <TabsTrigger value="audio">{t("settings.tab.audio")}</TabsTrigger>
               <TabsTrigger value="api">{t("settings.tab.api")}</TabsTrigger>
               <TabsTrigger value="modes">{t("settings.tab.modes")}</TabsTrigger>
+              <TabsTrigger value="language">{t("settings.tab.language")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="general" className="space-y-4 pt-3">
@@ -795,6 +849,82 @@ export function SettingsPane({
                   {testingAll ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
                   {testingAll ? t("action.testing") : t("action.testAll")}
                 </Button>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="language" className="space-y-4 pt-3">
+              <div className="glass rounded-xl border p-3.5">
+                <p className="text-xs font-semibold mb-2">{t("settings.mix.title")}</p>
+                <SelectField
+                  label={t("settings.language.source")}
+                  value={sourceLanguage}
+                  onChange={(event) => void handleLanguage("source_language", event.target.value)}
+                  hint={t("settings.language.sourceHint")}
+                  disabled={saving}
+                >
+                  {LANGUAGES.map((lang) => (
+                    <option key={lang.code} value={lang.code}>{lang.label}</option>
+                  ))}
+                </SelectField>
+                <SelectField
+                  label={t("settings.language.target")}
+                  value={targetLanguage}
+                  onChange={(event) => void handleLanguage("target_language", event.target.value)}
+                  hint={t("settings.language.targetHint")}
+                  disabled={saving}
+                >
+                  {LANGUAGES.map((lang) => (
+                    <option key={lang.code} value={lang.code}>{lang.label}</option>
+                  ))}
+                </SelectField>
+              </div>
+
+              <div className="glass rounded-xl border p-3.5 space-y-3">
+                <p className="text-xs font-semibold">{t("settings.mix.myEars")}</p>
+                <MixSlider
+                  label={t("settings.mix.translatedVoice")}
+                  hint={t("settings.mix.volume")}
+                  value={mixMyTranslated}
+                  onChange={(value) => {
+                    setMixMyTranslated(value);
+                    void handleMix("mix_my_translated", value);
+                  }}
+                  disabled={saving}
+                />
+                <MixSlider
+                  label={t("settings.mix.originalBackground")}
+                  hint={t("settings.mix.volume")}
+                  value={mixMyOriginal}
+                  onChange={(value) => {
+                    setMixMyOriginal(value);
+                    void handleMix("mix_my_original", value);
+                  }}
+                  disabled={saving}
+                />
+              </div>
+
+              <div className="glass rounded-xl border p-3.5 space-y-3">
+                <p className="text-xs font-semibold">{t("settings.mix.theirEars")}</p>
+                <MixSlider
+                  label={t("settings.mix.clonedVoice")}
+                  hint={t("settings.mix.volume")}
+                  value={mixTheirCloned}
+                  onChange={(value) => {
+                    setMixTheirCloned(value);
+                    void handleMix("mix_their_cloned", value);
+                  }}
+                  disabled={saving}
+                />
+                <MixSlider
+                  label={t("settings.mix.theirOriginalBackground")}
+                  hint={t("settings.mix.volume")}
+                  value={mixTheirOriginal}
+                  onChange={(value) => {
+                    setMixTheirOriginal(value);
+                    void handleMix("mix_their_original", value);
+                  }}
+                  disabled={saving}
+                />
               </div>
             </TabsContent>
           </Tabs>
