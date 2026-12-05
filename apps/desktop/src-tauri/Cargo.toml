@@ -1,6 +1,6 @@
 [package]
 name = "voxlink-desktop"
-version = "0.1.0"
+version = "1.0.0"
 description = "VoxLink desktop shell (Tauri 2)"
 authors = ["ebiranco"]
 edition = "2021"
