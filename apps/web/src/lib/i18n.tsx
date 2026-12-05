@@ -350,7 +350,7 @@ const FA: Record<MessageKey, string> = {
   "settings.tab.api": "API",
   "settings.tab.modes": "حالت‌ها",
   "settings.tab.models": "مدل‌ها",
-  "settings.tab.language": "زبان و مخلوط صدا",
+  "settings.tab.language": "زبان و مخلوط",
   "settings.language.source": "زبان مبدا",
   "settings.language.target": "زبان مقصد",
   "settings.language.sourceHint": "زدمانی که شما صحبت می‌کنید؛ برای رونویسی استفاده می‌شود.",
