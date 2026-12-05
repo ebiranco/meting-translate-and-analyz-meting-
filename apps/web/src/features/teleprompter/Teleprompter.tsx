@@ -25,7 +25,7 @@ import { parsePresentation } from "@/lib/api";
 import { formatClock } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { publishWidget } from "@/lib/widget-bus";
+import { publishWidget, onWidgetCommand } from "@/lib/widget-bus";
 
 const TICK_MS = 250;
 const DRIFT_TOLERANCE_S = 15;
@@ -115,6 +115,9 @@ export function Teleprompter({ liveText = "", className }: TeleprompterProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<Map<number, HTMLDivElement>>(new Map());
   const fileInputRef = useRef<HTMLInputElement>(null);
+  /** Manual widget jumps win over live-speech auto-follow for a few seconds. */
+  const manualHoldRef = useRef(0);
+  const indexRef = useRef(0);
 
   useEffect(() => {
     sectionsRef.current = sections;
@@ -129,6 +132,7 @@ export function Teleprompter({ liveText = "", className }: TeleprompterProps) {
   useEffect(() => {
     const current = sectionsRef.current;
     if (current.length === 0 || liveText.trim().length === 0) return;
+    if (Date.now() < manualHoldRef.current) return;
     const tokens = normalizeTokens(liveText);
     if (tokens.length === 0) return;
     let best = currentIndex;
@@ -145,6 +149,40 @@ export function Teleprompter({ liveText = "", className }: TeleprompterProps) {
 
   const safeIndex = sections.length === 0 ? 0 : Math.min(currentIndex, sections.length - 1);
   const currentSection = sections[safeIndex];
+
+  indexRef.current = safeIndex;
+
+  /**
+   * Jump to a section and restart its budget. Used by the widget transport
+   * buttons; the short manual hold stops speech matching from snapping back.
+   */
+  const jumpToSection = (index: number) => {
+    const list = sectionsRef.current;
+    if (list.length === 0) return;
+    const target = Math.min(list.length - 1, Math.max(0, index));
+    manualHoldRef.current = Date.now() + 6000;
+    indexRef.current = target;
+    setCurrentIndex(target);
+    setElapsedMs(Math.round((list[target]?.startSeconds ?? 0) * 1000));
+  };
+
+  useEffect(() => {
+    return onWidgetCommand((command) => {
+      if (command.type === "toggle-play") {
+        setRunning((value) => !value);
+      } else if (command.type === "next-section") {
+        jumpToSection(indexRef.current + 1);
+      } else if (command.type === "prev-section") {
+        jumpToSection(indexRef.current - 1);
+      } else if (command.type === "restart") {
+        manualHoldRef.current = Date.now() + 6000;
+        setCurrentIndex(0);
+        setElapsedMs(0);
+      }
+    });
+    // jumpToSection only reads refs and setters, so the handler stays stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const container = scrollRef.current;
@@ -197,10 +235,12 @@ export function Teleprompter({ liveText = "", className }: TeleprompterProps) {
       sectionIndex: safeIndex,
       sectionCount: sections.length,
       sectionRemainingSeconds: currentSection ? Math.round(sectionRemaining) : null,
+      sectionBudgetSeconds: currentSection ? Math.round(currentSection.budgetSeconds) : null,
       keyPoints: coverage.map((point) => ({ text: point.text, covered: point.ratio >= 0.6 })),
       nextPoint: nextPoint ?? null,
+      running,
     });
-  }, [coverage, currentSection, nextPoint, safeIndex, sectionRemaining, sections.length]);
+  }, [coverage, currentSection, nextPoint, running, safeIndex, sectionRemaining, sections.length]);
 
   const resetProgress = () => {
     setCurrentIndex(0);

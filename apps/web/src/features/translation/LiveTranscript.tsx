@@ -49,7 +49,7 @@ export function LiveTranscript({
   };
 
   return (
-    <div className={cn("flex min-h-0 flex-col", className)}>
+    <div className={cn("flex h-full min-h-0 flex-col", className)}>
       <div className="flex items-center justify-between gap-3 px-1 pb-2">
         <span className="text-muted-foreground inline-flex items-center gap-1.5 text-[11px]">
           <Captions className="size-3.5" aria-hidden="true" />
@@ -72,7 +72,7 @@ export function LiveTranscript({
         )}
       </div>
 
-      <div ref={scrollRef} onScroll={handleScroll} className="min-h-0 flex-1 overflow-y-auto">
+      <div ref={scrollRef} onScroll={handleScroll} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
         {segments.length === 0 ? (
           <div className="flex h-full min-h-40 flex-col items-center justify-center gap-2 px-6 text-center">
             <span className="border-border/70 bg-muted/40 grid size-10 place-items-center rounded-full border border-dashed">

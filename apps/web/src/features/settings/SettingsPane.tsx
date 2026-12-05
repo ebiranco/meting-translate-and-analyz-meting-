@@ -44,6 +44,7 @@ import { useLiveSession } from "@/hooks/use-live-session";
 import { announceSettings, DEFAULT_MODES } from "@/hooks/use-service-modes";
 import { fetchSettings, fetchTtsVoices, testAllConnections, testConnection, updateSetting } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { publishWidgetPrefs, readWidgetPrefs, type WidgetPrefs } from "@/lib/widget-prefs";
 import { cn } from "@/lib/utils";
 import { formatRelative } from "@/lib/format";
 
@@ -223,26 +224,36 @@ type MixSliderProps = {
   value: number;
   onChange: (value: number) => void;
   disabled?: boolean;
+  min?: number;
+  max?: number;
+  step?: number;
 };
 
-function MixSlider({ label, hint, value, onChange, disabled }: MixSliderProps) {
+function MixSlider({
+  label,
+  hint,
+  value,
+  onChange,
+  disabled,
+  min = 0,
+  max = 100,
+  step = 5,
+}: MixSliderProps) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-medium">{label}</span>
-        <span className="font-mono text-xs text-muted-foreground">{value}%</span>
+        <span className="text-muted-foreground font-mono text-xs">{value}%</span>
       </div>
       <input
         type="range"
-        min="0"
-        max="100"
-        step="5"
+        min={min}
+        max={max}
+        step={step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
         disabled={disabled}
-        className={cn(
-          "w-full h-1.5 bg-muted/40 rounded-lg appearance-none cursor-pointer accent-primary disabled:opacity-50 disabled:cursor-not-allowed",
-        )}
+        className="accent-primary h-1.5 w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
       />
       {hint ? <p className="text-muted-foreground text-xs leading-snug">{hint}</p> : null}
     </div>
@@ -292,6 +303,13 @@ export function SettingsPane({
   const [mixTheirCloned, setMixTheirCloned] = useState(100);
   const [mixTheirOriginal, setMixTheirOriginal] = useState(20);
   const mixInitialized = useRef(false);
+
+  /* Widget appearance lives in localStorage (presentation-only, no backend). */
+  const [widgetPrefs, setWidgetPrefs] = useState<WidgetPrefs>(readWidgetPrefs);
+
+  const updateWidgetPrefs = useCallback((patch: Partial<WidgetPrefs>) => {
+    setWidgetPrefs(publishWidgetPrefs(patch));
+  }, []);
 
   const inventory: AdapterInventory = health.data?.adapters ?? {
     stt: [],
@@ -469,8 +487,8 @@ export function SettingsPane({
         tabIndex={-1}
         aria-label={t("settings.title")}
         className={cn(
-          "glass-strong fixed inset-y-0 end-0 z-40 flex w-[min(420px,94vw)] shrink-0 flex-col border-s outline-none transition-transform duration-300 ease-out",
-          "xl:static xl:z-auto xl:w-[400px] xl:translate-x-0",
+          "glass-strong fixed inset-y-0 end-0 z-40 flex h-full min-h-0 w-[min(420px,94vw)] shrink-0 flex-col border-s outline-none transition-transform duration-300 ease-out",
+          "xl:static xl:z-auto xl:h-full xl:w-[400px] xl:translate-x-0",
           open ? "translate-x-0" : "translate-x-full rtl:-translate-x-full",
         )}
       >
@@ -506,14 +524,15 @@ export function SettingsPane({
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
+        <div className="min-h-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto px-4 py-4 sm:px-5">
           <Tabs defaultValue="general">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid h-auto w-full grid-cols-3 gap-1">
               <TabsTrigger value="general">{t("settings.tab.general")}</TabsTrigger>
               <TabsTrigger value="audio">{t("settings.tab.audio")}</TabsTrigger>
               <TabsTrigger value="api">{t("settings.tab.api")}</TabsTrigger>
               <TabsTrigger value="modes">{t("settings.tab.modes")}</TabsTrigger>
               <TabsTrigger value="language">{t("settings.tab.language")}</TabsTrigger>
+              <TabsTrigger value="widget">{t("settings.tab.widget")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="general" className="space-y-4 pt-3">
@@ -926,6 +945,80 @@ export function SettingsPane({
                   disabled={saving}
                 />
               </div>
+            </TabsContent>
+
+            <TabsContent value="widget" className="space-y-4 pt-3">
+              <div className="glass space-y-3 rounded-xl border p-3.5">
+                <p className="text-xs font-semibold">{t("settings.widget.appearance")}</p>
+                <div className="space-y-2">
+                  <span className="text-sm font-medium">{t("settings.widget.fontSize")}</span>
+                  <div
+                    role="group"
+                    aria-label={t("settings.widget.fontSize")}
+                    className="grid grid-cols-3 gap-1.5"
+                  >
+                    {(["small", "medium", "large"] as const).map((size) => {
+                      const active = widgetPrefs.fontSize === size;
+                      return (
+                        <button
+                          key={size}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => updateWidgetPrefs({ fontSize: size })}
+                          className={cn(
+                            "rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors",
+                            active
+                              ? "border-primary/55 bg-primary/15 text-primary"
+                              : "text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          {t(`settings.widget.${size}`)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <MixSlider
+                  label={t("settings.widget.opacity")}
+                  hint={t("settings.widget.opacityHint")}
+                  value={widgetPrefs.opacity}
+                  min={50}
+                  max={100}
+                  onChange={(value) => updateWidgetPrefs({ opacity: value })}
+                />
+              </div>
+
+              <div className="glass space-y-3 rounded-xl border p-3.5">
+                <p className="text-xs font-semibold">{t("settings.widget.panels")}</p>
+                <SettingRow
+                  label={t("settings.widget.showBudget")}
+                  description={t("settings.widget.showBudgetHint")}
+                  control={
+                    <Switch
+                      checked={widgetPrefs.showBudget}
+                      onCheckedChange={(checked) => updateWidgetPrefs({ showBudget: checked })}
+                      aria-label={t("settings.widget.showBudget")}
+                    />
+                  }
+                />
+                <SettingRow
+                  label={t("settings.widget.showKeyPoints")}
+                  description={t("settings.widget.showKeyPointsHint")}
+                  control={
+                    <Switch
+                      checked={widgetPrefs.showKeyPoints}
+                      onCheckedChange={(checked) =>
+                        updateWidgetPrefs({ showKeyPoints: checked })
+                      }
+                      aria-label={t("settings.widget.showKeyPoints")}
+                    />
+                  }
+                />
+              </div>
+
+              <p className="text-muted-foreground px-1 text-xs leading-snug">
+                {t("settings.widget.hint")}
+              </p>
             </TabsContent>
           </Tabs>
 

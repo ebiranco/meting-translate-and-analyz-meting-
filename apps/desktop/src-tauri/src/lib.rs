@@ -31,14 +31,13 @@ fn app_info() -> AppInfo {
     }
 }
 
-/// Open or close the frameless, always-on-top call widget.
+/// Open or close the frameless, always-on-top presentation companion.
 ///
 /// The widget is a separate `WebviewWindow` that renders `index.html?widget=1`.
-/// It is a slim top-center overlay banner (like a dynamic notch) that displays
-/// live subtitles and teleprompter text so the user can read while looking at
-/// the camera. Keeping it transparent, decoration-free and always-on-top lets it
-/// float over Zoom, Meet or Teams without a title bar. It is created lazily so
-/// a user who never opens it pays nothing at startup.
+/// It floats top-center above Zoom/Meet/Teams with live subtitles, the current
+/// section, its countdown, key points and a sticky transport bar. Keeping it
+/// transparent and decoration-free lets it sit over a call without a title bar.
+/// It is created lazily so a user who never opens it pays nothing at startup.
 #[tauri::command]
 fn toggle_widget(app: tauri::AppHandle, open: bool) -> Result<(), String> {
     if let Some(window) = app.get_webview_window("widget") {
@@ -55,25 +54,34 @@ fn toggle_widget(app: tauri::AppHandle, open: bool) -> Result<(), String> {
         return Ok(());
     }
 
+    const WIDTH: f64 = 720.0;
+    const HEIGHT: f64 = 380.0;
+    const TOP_MARGIN: f64 = 12.0;
+
     let mut builder = WebviewWindowBuilder::new(
         &app,
         "widget",
         WebviewUrl::App("index.html?widget=1".into()),
     )
     .title("VoxLink Widget")
-    // Slim banner: wide and short, positioned at the top of the screen.
-    .inner_size(900.0, 96.0)
-    .min_inner_size(500.0, 64.0)
-    .max_inner_size(1600.0, 140.0)
+    .inner_size(WIDTH, HEIGHT)
+    .min_inner_size(480.0, 260.0)
+    .max_inner_size(1400.0, 800.0)
     .transparent(true)
     .decorations(false)
     .always_on_top(true)
     .skip_taskbar(true)
     .resizable(false)
-    .visible(true)
-    // Top-center: start near the top edge, horizontally centered for typical
-    // desktop widths. The widget's own CSS centers content within.
-    .position(150.0, 8.0);
+    .visible(true);
+
+    // Top-center: offset by half the remaining width so the companion sits on
+    // the horizontal axis of the primary monitor, not at a fixed left edge.
+    if let Ok(Some(monitor)) = app.primary_monitor() {
+        let scale = monitor.scale_factor();
+        let monitor_width = monitor.size().width as f64 / scale;
+        let x = ((monitor_width - WIDTH) / 2.0).max(0.0);
+        builder = builder.position(x, TOP_MARGIN);
+    }
 
     // A drop shadow would paint an opaque rectangle around a transparent
     // window on Windows and macOS.

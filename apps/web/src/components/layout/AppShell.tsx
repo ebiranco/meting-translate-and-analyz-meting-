@@ -117,7 +117,7 @@ export function AppShell({
   };
 
   return (
-    <div className="relative flex h-full min-h-0 flex-col">
+    <div className="relative flex h-screen min-h-0 flex-col overflow-hidden">
       <header className="glass-strong sheen-top sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b px-4 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <div className="relative grid size-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-500/90 via-indigo-500/80 to-cyan-400/80 text-white shadow-[0_10px_24px_-10px_rgba(99,102,241,0.85),inset_0_1px_0_rgba(255,255,255,0.55)] ring-1 ring-white/25">
@@ -197,15 +197,22 @@ export function AppShell({
             <span className="text-sm tracking-wider">{locale === "fa" ? "FA" : "EN"}</span>
           </Button>
           <Button
-            variant={widgetOpen ? "secondary" : "ghost"}
-            size="icon"
+            onClick={() => void toggleWidget()}
             aria-label={t("a11y.widget")}
             aria-pressed={widgetOpen}
             title={widgetOpen ? t("widget.disable") : t("widget.enable")}
-            onClick={() => void toggleWidget()}
-            className={cn(widgetOpen && "ring-glow text-primary")}
+            size="sm"
+            className={cn(
+              "relative h-9 gap-2 overflow-hidden rounded-xl px-3 text-sm font-semibold text-white",
+              "bg-gradient-to-br from-fuchsia-500 via-violet-500 to-cyan-400",
+              "shadow-[0_10px_26px_-10px_rgba(168,85,247,0.95)] ring-1 ring-white/35",
+              "transition-transform duration-200 hover:scale-[1.03] hover:brightness-110 active:scale-95",
+              "hover:bg-gradient-to-br",
+              widgetOpen && "ring-2 ring-white/80 brightness-110",
+            )}
           >
-            <PictureInPicture2 />
+            <PictureInPicture2 className="size-4 shrink-0" aria-hidden="true" />
+            <span className="hidden whitespace-nowrap sm:inline">{t("widget.open")}</span>
           </Button>
           <Button
             variant="ghost"
@@ -269,7 +276,7 @@ export function AppShell({
         })}
       </nav>
 
-      <main className="app-glow flex min-h-0 flex-1 overflow-hidden overflow-x-hidden">{children}</main>
+      <main className="app-glow flex h-0 min-h-0 flex-1 overflow-hidden">{children}</main>
 
       {widgetHint ? (
         <div

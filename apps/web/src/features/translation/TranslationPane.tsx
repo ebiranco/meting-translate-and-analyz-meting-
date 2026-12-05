@@ -103,7 +103,7 @@ export function TranslationPane({ onOpenReport }: { onOpenReport?: () => void })
       : ({ variant: "outline", label: t("live.ready") } as const);
 
   return (
-    <section className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-4">
         <div className="min-w-0">
           <h1 className="flex items-center gap-2 text-base font-semibold tracking-tight">

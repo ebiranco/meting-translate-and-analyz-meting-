@@ -63,8 +63,8 @@ export default function App() {
         onOpenSettings={() => setSettingsOpen(true)}
         modes={modes}
       >
-        <div className="grid h-full min-h-0 w-full grid-cols-1 xl:grid-cols-[minmax(0,1fr)_400px]">
-          <div className="flex min-h-0 min-w-0 flex-col">
+        <div className="grid h-full min-h-0 w-full grid-rows-[minmax(0,1fr)] grid-cols-1 xl:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
             <Workspace view={view} onOpenReport={() => setView("report")} />
           </div>
           <SettingsPane

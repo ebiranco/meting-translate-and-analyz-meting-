@@ -23,12 +23,27 @@ export interface WidgetSnapshot {
   sectionIndex: number;
   sectionCount: number;
   sectionRemainingSeconds: number | null;
+  sectionBudgetSeconds: number | null;
   keyPoints: WidgetKeyPoint[];
   nextPoint: string | null;
+  /** Teleprompter playback state, mirrored so the widget can show play/pause. */
+  running: boolean;
   updatedAt: number;
 }
 
+/**
+ * Commands travel the other way: the widget is a separate window, so its
+ * transport buttons post an intent and the main window applies it to the
+ * teleprompter. Messages are transport-only, exactly like the snapshot bus.
+ */
+export type WidgetCommand =
+  | { type: "toggle-play" }
+  | { type: "next-section" }
+  | { type: "prev-section" }
+  | { type: "restart" };
+
 const CHANNEL_NAME = "voxlink-widget";
+const COMMAND_CHANNEL = "voxlink-widget-command";
 const STORAGE_KEY = "voxlink-widget-snapshot";
 
 export const EMPTY_SNAPSHOT: WidgetSnapshot = {
@@ -41,8 +56,10 @@ export const EMPTY_SNAPSHOT: WidgetSnapshot = {
   sectionIndex: 0,
   sectionCount: 0,
   sectionRemainingSeconds: null,
+  sectionBudgetSeconds: null,
   keyPoints: [],
   nextPoint: null,
+  running: false,
   updatedAt: 0,
 };
 
@@ -143,6 +160,31 @@ export function onWidgetClosed(listener: () => void): () => void {
   }
   const channel = new BroadcastChannel(CLOSE_CHANNEL);
   const handler = () => listener();
+  channel.addEventListener("message", handler);
+  return () => {
+    channel.removeEventListener("message", handler);
+    channel.close();
+  };
+}
+
+/** Post a transport intent from the widget window to the main window. */
+export function sendWidgetCommand(command: WidgetCommand): void {
+  if (typeof BroadcastChannel === "undefined") return;
+  const channel = new BroadcastChannel(COMMAND_CHANNEL);
+  channel.postMessage(command);
+  channel.close();
+}
+
+/** Listen for transport intents inside the main window. */
+export function onWidgetCommand(listener: (command: WidgetCommand) => void): () => void {
+  if (typeof window === "undefined" || typeof BroadcastChannel === "undefined") {
+    return () => undefined;
+  }
+  const channel = new BroadcastChannel(COMMAND_CHANNEL);
+  const handler = (event: MessageEvent<WidgetCommand>) => {
+    if (!event.data || typeof event.data.type !== "string") return;
+    listener(event.data);
+  };
   channel.addEventListener("message", handler);
   return () => {
     channel.removeEventListener("message", handler);
