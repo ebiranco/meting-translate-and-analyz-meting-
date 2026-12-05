@@ -65,7 +65,7 @@ fn toggle_widget(app: tauri::AppHandle, open: bool) -> Result<(), String> {
     )
     .title("VoxLink Widget")
     .inner_size(WIDTH, HEIGHT)
-    .min_inner_size(480.0, 260.0)
+    .min_inner_size(420.0, 64.0)
     .max_inner_size(1400.0, 800.0)
     .transparent(true)
     .decorations(false)

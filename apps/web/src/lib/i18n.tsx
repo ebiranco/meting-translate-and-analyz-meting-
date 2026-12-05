@@ -83,6 +83,9 @@ const EN = {
   "widget.keyPoints": "Key points",
   "widget.noSections": "Load a presentation to unlock playback",
   "widget.controls": "Playback controls",
+  "widget.collapse": "Collapse widget",
+  "widget.expand": "Expand widget",
+  "widget.appearance": "Widget appearance",
 
   "live.title": "Live translation",
   "live.subtitle": "Speech in, translated speech out — processing stays on this machine.",
@@ -327,6 +330,9 @@ const FA: Record<MessageKey, string> = {
   "widget.keyPoints": "نکات کلیدی",
   "widget.noSections": "برای فعال‌شدن کنترل‌ها یک ارائه بارگذاری کنید",
   "widget.controls": "کنترل‌های پخش",
+  "widget.collapse": "جمع‌کردن ویجت",
+  "widget.expand": "بازکردن ویجت",
+  "widget.appearance": "ظاهر ویجت",
 
   "live.title": "ترجمهٔ زنده",
   "live.subtitle": "گفتار ورودی، گفتار ترجمه‌شده خروجی — پردازش روی همین دستگاه می‌ماند.",

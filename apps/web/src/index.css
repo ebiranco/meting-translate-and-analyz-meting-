@@ -550,6 +550,10 @@ html[data-surface="app"] {
   background-color: var(--color-background);
 }
 
+/* Scoped to `?widget=1` (main.tsx sets the surface). The app window keeps its
+   opaque background, so none of this can leak into the main UI. */
+html[data-surface="widget"],
+html[data-surface="widget"] body,
 body.widget-root,
 body.widget-root #root {
   background: transparent !important;

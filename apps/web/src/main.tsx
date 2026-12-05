@@ -21,8 +21,10 @@ if (!isWidget) {
   document.documentElement.dataset.surface = "app";
 } else {
   // Applied before the first paint so the frameless window never flashes an
-  // opaque rectangle over the call.
+  // opaque rectangle over the call. `data-surface="widget"` is the CSS hook
+  // that scopes transparency to `?widget=1` and nothing else.
   document.body.classList.add("widget-root");
+  document.documentElement.dataset.surface = "widget";
   document.documentElement.style.background = "transparent";
 }
 

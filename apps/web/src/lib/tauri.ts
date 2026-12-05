@@ -23,7 +23,7 @@ export async function setWidgetWindow(open: boolean): Promise<boolean> {
   if (!open) return false;
 
   const width = 720;
-  const height = 400;
+  const height = 380;
   const left = Math.max(0, (window.screen.width - width) / 2);
   const top = Math.max(0, window.screenY + 24);
   window.open(
