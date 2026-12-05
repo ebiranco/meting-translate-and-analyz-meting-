@@ -17,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import type * as React from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   API_BASE_URL,
@@ -96,6 +96,29 @@ const MODE_ROWS: Array<{
   { key: "translation", labelKey: "settings.mode.translation", icon: Languages },
   { key: "tts", labelKey: "settings.mode.tts", icon: Volume2 },
   { key: "cloning", labelKey: "settings.mode.cloning", icon: Sparkles },
+];
+
+const LANGUAGES: Array<{ code: string; label: string }> = [
+  { code: "auto", label: "Auto-detect" },
+  { code: "en", label: "English" },
+  { code: "es", label: "Spanish" },
+  { code: "fr", label: "French" },
+  { code: "de", label: "German" },
+  { code: "zh", label: "Chinese (Simplified)" },
+  { code: "ja", label: "Japanese" },
+  { code: "ko", label: "Korean" },
+  { code: "ar", label: "Arabic" },
+  { code: "ru", label: "Russian" },
+  { code: "pt", label: "Portuguese" },
+  { code: "it", label: "Italian" },
+  { code: "hi", label: "Hindi" },
+  { code: "fa", label: "Persian" },
+  { code: "tr", label: "Turkish" },
+  { code: "nl", label: "Dutch" },
+  { code: "pl", label: "Polish" },
+  { code: "uk", label: "Ukrainian" },
+  { code: "vi", label: "Vietnamese" },
+  { code: "th", label: "Thai" },
 ];
 
 interface ApiForm {
@@ -212,6 +235,8 @@ export function SettingsPane({
     setInputDeviceId,
     refreshDevices,
     recording,
+    setSourceLanguage,
+    setTargetLanguage,
   } = useLiveSession();
   const [microphone, setMicrophone] = useState(true);
   const [systemAudio, setSystemAudio] = useState(true);
@@ -226,6 +251,15 @@ export function SettingsPane({
   const [testingAll, setTestingAll] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  /* Audio mix & language state (0-100 for sliders, persisted as 0-1 strings). */
+  const [sourceLanguage, setSourceLanguageState] = useState("fa");
+  const [targetLanguage, setTargetLanguageState] = useState("en");
+  const [mixMyTranslated, setMixMyTranslated] = useState(100);
+  const [mixMyOriginal, setMixMyOriginal] = useState(20);
+  const [mixTheirCloned, setMixTheirCloned] = useState(100);
+  const [mixTheirOriginal, setMixTheirOriginal] = useState(20);
+  const mixInitialized = useRef(false);
 
   const inventory: AdapterInventory = health.data?.adapters ?? {
     stt: [],
@@ -254,6 +288,23 @@ export function SettingsPane({
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!settings || mixInitialized.current) return;
+    mixInitialized.current = true;
+    const overrides = settings.overrides ?? {};
+    const percent = (value: string | undefined, fallback: number): number => {
+      if (value === undefined || value === null) return fallback;
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? Math.min(100, Math.max(0, Math.round(parsed * 100))) : fallback;
+    };
+    if (overrides.source_language != null) setSourceLanguageState(overrides.source_language);
+    if (overrides.target_language != null) setTargetLanguageState(overrides.target_language);
+    setMixMyTranslated(percent(overrides.mix_my_translated, 100));
+    setMixMyOriginal(percent(overrides.mix_my_original, 20));
+    setMixTheirCloned(percent(overrides.mix_their_cloned, 100));
+    setMixTheirOriginal(percent(overrides.mix_their_original, 20));
+  }, [settings]);
 
   const applySetting = useCallback(
     async (key: string, value: string) => {
